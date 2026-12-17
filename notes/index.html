@@ -138,6 +138,10 @@ th { background: color-mix(in srgb, var(--acc, var(--ink)) 7%, #f6f7f7); }
   .toc a.on { background: var(--acc); color: #fff; box-shadow: none; }
   .toc a.on::before { background: #fff; }
 }
+.ed a.yt { display: flex; align-items: center; gap: 8px; margin: 4px 4px 2px; font-size: 13px; color: var(--acc, var(--focus)); text-decoration: none; }
+.ed a.yt:hover span { text-decoration: underline; }
+.ed a.yt img { width: 120px; height: 68px; object-fit: cover; border-radius: 6px; background: var(--paper-2); }
+.ed a.yt[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -182,6 +186,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<
 const h = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else e.setAttribute(k, v); } if (html) e.innerHTML = html; return e; };
 const main = document.getElementById('main');
 
+// 유튜브 주소에서 영상 번호를 꺼내요(watch?v=, youtu.be/, shorts/, embed/, live/)
+const ytId = (u) => { const m = String(u).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : null; };
 /* ---------- 편집 가능한 표 ---------- */
 // cols: [{k, l, type:'text'|'date'|'num'|'area'|'sel'|'chk', opts, w}]
 function edTable(id, cols, seed) {
@@ -202,6 +208,19 @@ function edTable(id, cols, seed) {
         let el;
         if (c.type === 'chk') { td.className = 'chk'; el = h('input', {type: 'checkbox', 'aria-label': c.l}); el.checked = !!row[c.k]; }
         else if (c.type === 'area') { el = h('textarea', {rows: '2', 'aria-label': c.l}); el.value = row[c.k] || ''; }
+        else if (c.type === 'url') {
+          // 링크 칸: 주소를 붙여 넣으면 유튜브 미리보기와 '열기' 링크가 붙어요
+          el = h('input', {type: 'url', inputmode: 'url', 'aria-label': c.l, placeholder: c.ph || 'https://'}); el.value = row[c.k] || '';
+          const pv = h('a', {class: 'yt', target: '_blank', rel: 'noopener'});
+          const sync = () => {
+            const v = el.value.trim(), id = ytId(v);
+            pv.hidden = !/^https?:\/\//.test(v);
+            pv.href = pv.hidden ? '#' : v;
+            pv.innerHTML = id ? `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy" width="160" height="90"><span>유튜브에서 열기</span>` : '<span>링크 열기</span>';
+          };
+          el.addEventListener('input', sync); sync();
+          td.append(pv);
+        }
         else if (c.type === 'sel') { el = h('select', {'aria-label': c.l}); el.innerHTML = c.opts.map((o) => `<option${o === row[c.k] ? ' selected' : ''}>${esc(o)}</option>`).join(''); }
         else { el = h('input', {type: c.type === 'num' ? 'number' : c.type === 'date' ? 'date' : 'text', 'aria-label': c.l}); if (c.type === 'num') el.setAttribute('inputmode', 'decimal'); el.value = row[c.k] ?? ''; if (c.ph) el.placeholder = c.ph; }
         el.addEventListener(c.type === 'chk' || c.type === 'sel' ? 'change' : 'input', () => {
@@ -209,7 +228,7 @@ function edTable(id, cols, seed) {
           if (c.type === 'chk') tr.classList.toggle('done', el.checked);
           save(); onChange.forEach((f) => f());
         });
-        td.append(el); tr.append(td);
+        td.prepend(el); tr.append(td);
       }
       const del = h('td', {class: 'del'});
       const x = h('button', {class: 'x', type: 'button', 'aria-label': '이 줄 지우기', title: '이 줄 지우기'}, '×');
@@ -344,6 +363,16 @@ function card(id, title, tag, sub, toc) {
     {item: '여행자 보험 증서'}, {item: '해외 결제 카드 2장 이상 (분실 대비)'}, {item: '바티칸 투어 · 박물관 예약 바우처'},
     {item: '국제학생증 (해당 시, 박물관 할인)'}, {item: 'ETIAS(유럽 여행 허가) 시행 여부 출발 전 확인'},
   ]);
+  s.append(t.wrap, t.actions);
+}
+
+/* ---------- 참고 영상 (유튜브) ---------- */
+{
+  const s = card('yt', '참고 영상', ['', '직접 작성'], '여행 브이로그, 명소 설명, 꿀팁 영상의 유튜브 주소를 붙여 넣어 모아 두세요. 주소를 넣으면 미리보기가 바로 떠요.', 'toc-plan');
+  const t = edTable('yt', [
+    {k: 'city', l: '도시', type: 'sel', opts: ['공통', '파리', '로마', '스위스', '기타'], w: '96px'}, {k: 'title', l: '제목 · 내용', ph: '예) 루브르 3시간 동선'},
+    {k: 'url', l: '유튜브 링크', type: 'url', ph: 'https://youtu.be/...'}, {k: 'memo', l: '메모'},
+  ], [{city: '공통'}, {city: '파리'}, {city: '로마'}]);
   s.append(t.wrap, t.actions);
 }
 
