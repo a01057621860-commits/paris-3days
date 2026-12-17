@@ -111,6 +111,8 @@ button { font: inherit; cursor: pointer; }
   table.ed td.chk { text-align: left; width: auto; }
 }
 @media print { .top, .toc, .row-actions, .x, .tools { display: none !important; } .layout { display: block; } section.card { break-inside: avoid-page; } }
+.rotate-hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 40; margin: 0; padding: 10px 14px; border-radius: 12px; background: rgb(23 32 42 / 0.86); color: #fff; font-size: 13px; font-weight: 600; pointer-events: none; white-space: nowrap; }
+.rotate-hint[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -486,6 +488,27 @@ impf.addEventListener('change', async () => {
   catch { savedEl.textContent = '백업 파일을 읽지 못했어요.'; }
   impf.value = '';
 });
+})();
+// 휴대폰: 준비 노트는 세로 화면으로 봐요. 방향 고정은 전체 화면에서만 되니, 가로로 들고 있을 때 첫 터치에 세로로 고정해요
+(() => {
+  if (!(matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 700)) return;
+  const land = matchMedia('(orientation: landscape)');
+  const hint = document.createElement('p');
+  hint.className = 'rotate-hint'; hint.hidden = true; hint.textContent = '휴대폰을 세로로 돌리면 노트가 보기 편해요';
+  document.body.append(hint);
+  let failed = false, busy = false;
+  const sync = () => { hint.hidden = !(failed && land.matches); };
+  land.addEventListener('change', sync);
+  const lock = async () => {
+    if (busy || !land.matches || failed) return; busy = true;
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI: 'hide'});
+      await screen.orientation.lock('portrait');
+    } catch { failed = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+    busy = false; sync();
+  };
+  addEventListener('touchend', lock, {passive: true});
+  addEventListener('click', lock);
 })();
 </script>
 </body>
