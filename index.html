@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>처음 만나는 파리, 3일 미니어처 동선</title>
+<meta name="claude:search" content="파리 3일 여행 일정을 실제 건물과 도로로 지은 실사풍 3D 도시 위에 보여 주는 인터랙티브 여행 지도. 날짜를 고르면 동선과 일정 카드가 바뀌고, 에펠탑, 루브르, 몽마르트르 같은 명소를 누르면 소개, 추천 경험, 체류 시간, 운영시간과 요금 출처가 나와요. Paris itinerary map, isometric city, travel planner.">
+<meta name="description" content="처음 파리에 가는 여행자를 위한 3일 일정 개념도. 날짜와 명소를 골라 동선과 장소 정보를 확인해요.">
+<meta name="theme-color" content="#9db5da">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-kr@5/600.css">
+<style>
+/* r8 · full-bleed diorama app: the city is the screen; a day timeline at the bottom drives a traveler, the camera and the place card together */
+/* Hallmark · critique: a printed city atlas in winter light; the map carries the colour, everything around it stays in slate ink and hairlines */
+/* Hallmark · waive 13 · the side panel holds place facts the traveller reads on the street · an itinerary tool's words are its content */
+
+:root {
+  color-scheme: light;
+  --font-body: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-display: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", serif;
+
+  /* 겨울 아연 지붕 빛의 종이와 슬레이트 잉크 */
+  --paper: #eceff1;
+  --paper-2: #e2e6e9;
+  --surface: #fafbfa;
+  --ink: #17202a;
+  --ink-2: #47515b;
+  --ink-3: #66707a;
+  --line: #d3d9de;
+  --line-strong: #aeb7bf;
+  --focus: #24467e;
+  --verified: #2f6248;
+  --verified-bg: #e3eee7;
+  --unverified: #845315;
+  --unverified-bg: #f6ecda;
+
+  /* 날짜 색: 보르도, 슬레이트 블루, 정원 초록 */
+  --day-1: #d12f46;
+  --day-1-soft: #fde8eb;
+  --day-2: #2563eb;
+  --day-2-soft: #e5edfd;
+  --day-3: #8a3fd0;
+  --day-3-soft: #f1e8fb;
+
+  /* 도시 모형 색 (scene.js가 읽음) */
+  --scene-snow: #f9fbfe;
+  --scene-board-side: #b7c4d8;
+  --scene-water: #5f9fcc;
+  --scene-quay: #ece3d4;
+  --scene-road: #dcd8e6;
+  --scene-park: #c6e0cc;
+  --scene-tree: #4f8f6c;
+  --scene-trunk: #8c7a6b;
+  --scene-cream: #f4e7cf;
+  --scene-rose: #f3dcd6;
+  --scene-butter: #f6e9bf;
+  --scene-sage: #dde8d3;
+  --scene-ice: #d9e6f3;
+  --scene-roof: #8e9fb8;
+  --scene-stone: #e7e4de;
+  --scene-iron: #8a6b57;
+  --scene-gold: #d4ac55;
+  --scene-copper: #84ae9f;
+  --scene-brick: #c98a71;
+  --scene-glass: #b9d6ea;
+  --scene-white: #fdfdfb;
+  --scene-dark: #3a4450;
+  --scene-umbrella: #c9584a;
+  --scene-sky: #e6f0ff;
+  --scene-ground-light: #e8d6c4;
+  --scene-window: #6c7a89;
+  --scene-shop: #5b4c43;
+  --scene-car-1: #3d4a5c;
+  --scene-car-2: #f1efe9;
+  --scene-car-3: #a23b32;
+  --scene-car-4: #9aa3ad;
+  --scene-car-5: #2b2f33;
+  /* 명소 색 (scene.js가 읽음): 실제 건물 사진에서 고른 재료 색 */
+  --lm-limestone: #d6bf8e;
+  --lm-notredame: #c9b089;
+  --lm-travertine: #f4f1e8;
+  --lm-slate: #4b5663;
+  --lm-lead: #59636e;
+  --lm-copper: #4f9a80;
+  --lm-gold: #d9a632;
+  --lm-brick: #a5513a;
+  --lm-obelisk: #c29177;
+  --lm-eiffel: #74573f;
+  --lm-glass: #5e7f94;
+  --cat-sight: #5b4a7d;
+  --cat-shop: #8c5a2b;
+  --cat-food: #2e6b65;
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --shadow-pin: 0 1px 3px rgb(23 32 42 / 0.28);
+  --shadow-sheet: 0 -12px 32px rgb(23 32 42 / 0.12);
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --sheet-peek: 148px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html,
+body { overflow-x: clip; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+ul, ol { margin: 0; padding: 0; }
+
+a { color: var(--focus); text-underline-offset: 3px; }
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-radius: var(--radius-s);
+  z-index: 50;
+}
+.skip:focus-visible { top: 12px; }
+
+
+/* ── 앱 틀: 지도가 화면 전체, 그 위에 머리, 카드, 타임라인, 서랍 ───── */
+[data-day="d1"] { --day: var(--day-1); --day-soft: var(--day-1-soft); }
+[data-day="d2"] { --day: var(--day-2); --day-soft: var(--day-2-soft); }
+[data-day="d3"] { --day: var(--day-3); --day-soft: var(--day-3-soft); }
+
+html.js,
+html.js body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.app { position: relative; }
+.js .app { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
+.js .plan { display: none; }
+
+.stage {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 55% at 88% 4%, rgb(255 214 196 / 0.55) 0%, transparent 70%),
+    radial-gradient(90% 60% at 50% 115%, #eef3fb 0%, transparent 70%),
+    linear-gradient(180deg, #8eaad3 0%, #b4c8e6 45%, #dbe5f3 100%);
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+}
+.city-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+.snow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
+.stage.is-intro .pins,
+.stage.is-intro .legs { opacity: 0; }
+.pins, .legs { transition: opacity 0.4s var(--ease); }
+
+/* 공통 표면 */
+.hb, .card, .dock, .pop, .drawer {
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(23 32 42 / 0.08), 0 8px 24px rgb(23 32 42 / 0.12);
+}
+
+/* ── 머리: 제목과 지도 도구 ── */
+.hud {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+.hud > * { pointer-events: auto; }
+.brand { display: grid; gap: 0; padding-top: 2px; pointer-events: none; }
+.brand-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.brand-sub { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.hud-tools { display: flex; gap: 8px; align-items: flex-start; }
+.hb {
+  height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background-color 0.15s var(--ease);
+}
+.hb-label { padding: 0 14px 0 11px; }
+.hb:hover { background: #fff; }
+.hb:active { transform: translateY(1px); }
+.hb svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hb[aria-expanded="true"] { background: var(--ink); color: #fff; }
+.hb[hidden] { display: none; }
+.hb-group { display: inline-flex; border-radius: 10px; box-shadow: 0 1px 2px rgb(23 32 42 / 0.08), 0 8px 24px rgb(23 32 42 / 0.12); }
+.hb-group .hb { box-shadow: none; border-radius: 0; }
+.hb-group .hb:first-child { border-radius: 10px 0 0 10px; }
+.hb-group .hb:last-child { border-radius: 0 10px 10px 0; }
+.hb-group .hb + .hb { border-left: 1px solid var(--line); }
+
+.pop-wrap { position: relative; }
+.pop {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 300px;
+  padding: 16px;
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+  animation: rise 0.18s var(--ease);
+}
+.pop[hidden] { display: none; }
+.pop-title { font-weight: 700; font-size: 15px; }
+.pop-note { font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  min-height: 36px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-3);
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.chip svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.chip-n { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.chip:hover { background: var(--paper); }
+.chip[aria-pressed="true"] { color: var(--ink); background: #fff; }
+.chip[aria-pressed="true"][data-cat="sight"] { border-color: var(--cat-sight); }
+.chip[aria-pressed="true"][data-cat="shop"] { border-color: var(--cat-shop); }
+.chip[aria-pressed="true"][data-cat="food"] { border-color: var(--cat-food); }
+.chip[aria-pressed="true"][data-cat="sight"] svg { color: var(--cat-sight); }
+.chip[aria-pressed="true"][data-cat="shop"] svg { color: var(--cat-shop); }
+.chip[aria-pressed="true"][data-cat="food"] svg { color: var(--cat-food); }
+.legend { list-style: none; display: flex; gap: 18px; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 12px; }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legend svg { width: 34px; height: 12px; overflow: visible; }
+.legend path { fill: none; stroke: var(--ink-2); stroke-width: 2.5; stroke-linecap: round; }
+.legend .lg-walk { stroke-width: 5; stroke-dasharray: 0.1 7.5; }
+.legend .lg-case { stroke: var(--line-strong); stroke-width: 6; }
+.legend .lg-metro { stroke-width: 3; }
+.legend .lg-stn { fill: #fff; stroke: var(--ink-2); stroke-width: 1.6; }
+
+/* ── 장소 카드 ── */
+.card {
+  position: absolute;
+  z-index: 9;
+  left: 16px;
+  bottom: calc(var(--dock-h, 128px) + 28px);
+  width: 372px;
+  max-height: calc(100% - var(--dock-h, 128px) - 108px);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  border-radius: 18px;
+}
+.card-in { padding: 18px 20px 16px; display: grid; gap: 8px; }
+.card.is-in .card-in { animation: fade 0.22s var(--ease); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.card-k {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--day, var(--ink-2));
+  font-variant-numeric: tabular-nums;
+}
+.card-in[data-cat] .card-k { color: var(--ink-2); }
+.card-k svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.card-k .num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--day);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cat-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; }
+.cat-ico svg { width: 13px; height: 13px; }
+.card-in[data-cat="sight"] .cat-ico { background: var(--cat-sight); }
+.card-in[data-cat="shop"] .cat-ico { background: var(--cat-shop); }
+.card-in[data-cat="food"] .cat-ico { background: var(--cat-food); }
+.day-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--day); flex: none; }
+.card-t {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.card-route { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 19px; }
+.card-route .arrow { color: var(--day); font-family: var(--font-body); font-weight: 400; }
+.card-fr { font-size: 13px; color: var(--ink-3); margin-top: -4px; }
+.card-d { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.card-meta { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.card-next { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); padding-top: 10px; border-top: 1px solid var(--line); }
+.card-next.is-end { font-weight: 500; color: var(--ink-3); }
+.has-thumb { grid-template-columns: 76px 1fr; column-gap: 14px; }
+.has-thumb > :not(.thumb):not(.card-head) { grid-column: 1 / -1; }
+.thumb { margin: 0; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; background: var(--day-soft); }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card-head { display: grid; gap: 4px; align-content: center; min-width: 0; }
+.card-head .card-fr { margin-top: 0; }
+.card-acts { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.cta, .ghost {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: filter 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+.cta { background: var(--day, var(--ink)); color: #fff; }
+.card-in[data-cat] .cta { background: var(--ink); }
+.cta:hover { filter: brightness(1.08); }
+.cta svg { width: 14px; height: 14px; fill: currentColor; }
+.ghost { color: var(--ink); border: 1px solid var(--line-strong); background: transparent; }
+.ghost:hover { background: var(--paper); }
+.ghost svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cta:active, .ghost:active, .nav-b:active { transform: translateY(1px); }
+.card-nav { margin-left: auto; display: inline-flex; gap: 4px; }
+.nav-b {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+}
+.nav-b:hover { background: var(--paper); }
+.nav-b[disabled] { opacity: 0.35; cursor: default; }
+.nav-b svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── 타임라인 독 ── */
+.dock {
+  position: absolute;
+  z-index: 9;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  border-radius: 18px;
+  padding: 10px 18px 12px 12px;
+  display: grid;
+  gap: 4px;
+  transition: right 0.25s var(--ease);
+}
+.days { display: flex; gap: 4px; padding-left: 4px; }
+.day-tab {
+  height: 36px;
+  padding: 0 12px 0 10px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+.day-tab b { font-weight: 700; }
+.day-date { font-variant-numeric: tabular-nums; }
+.day-title { color: var(--ink-3); font-size: 13px; }
+.day-tab .day-dot { opacity: 0.45; }
+.day-tab:hover { background: var(--paper); color: var(--ink); }
+.day-tab[aria-selected="true"] { background: var(--day-soft); color: var(--ink); }
+.day-tab[aria-selected="true"] b { color: var(--day); }
+.day-tab[aria-selected="true"] .day-dot { opacity: 1; }
+.day-tab[aria-selected="true"] .day-title { color: var(--ink-2); }
+
+.tl { display: flex; align-items: center; gap: 14px; }
+.tl-play {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--day);
+  color: #fff;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--day) 40%, transparent);
+  transition: transform 0.15s var(--ease), filter 0.15s var(--ease);
+}
+.tl-play:hover { filter: brightness(1.08); }
+.tl-play:active { transform: scale(0.96); }
+.tl-play svg { width: 20px; height: 20px; }
+.tl-play .i-play { fill: currentColor; margin-left: 3px; }
+.tl-play .i-pause { display: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.dock.is-playing .i-play { display: none; }
+.dock.is-playing .i-pause { display: block; }
+
+.tl-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  margin: 0 12px;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 8px;
+}
+.tl-track:focus-visible { outline-offset: 6px; }
+.tl-ticks { position: absolute; left: 0; right: 0; top: 2px; height: 16px; }
+.tl-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tl-ticks span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 1px;
+  height: 5px;
+  background: var(--line-strong);
+}
+.tl-rail { position: absolute; left: 0; right: 0; top: 40px; height: 0; }
+.seg { position: absolute; top: 0; transform: translateY(-50%); }
+.seg[data-kind="stay"] {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--day-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--day) 28%, transparent);
+}
+.seg[data-kind="walk"] {
+  height: 6px;
+  background-image: radial-gradient(circle, var(--day) 2px, transparent 2.4px);
+  background-size: 7px 6px;
+  background-repeat: repeat-x;
+  background-position: center;
+}
+.seg[data-kind="metro"] { height: 4px; border-radius: 2px; background: var(--day); }
+.seg .ratp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: normal; box-shadow: 0 0 0 2px var(--surface); }
+.node {
+  position: absolute;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--day);
+  background: var(--surface);
+  border: 2px solid var(--day);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.node.is-past { background: var(--day); color: #fff; }
+.node.is-now { background: var(--day); color: #fff; transform: translate(-50%, -50%) scale(1.22); box-shadow: 0 0 0 4px color-mix(in srgb, var(--day) 22%, transparent); }
+.tl-head {
+  position: absolute;
+  top: 20px;
+  bottom: 2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  border-radius: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+}
+.dock.is-live .tl-head { opacity: 1; }
+.tl-clock {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.dock.is-live .tl-ticks { opacity: 0.5; }
+.tl-head[data-edge="end"] .tl-clock { transform: translateX(calc(-100% + 4px)); }
+.tl-head[data-edge="start"] .tl-clock { transform: translateX(-4px); }
+
+/* ── 서랍 ── */
+.scrim { position: fixed; inset: 0; z-index: 19; background: rgb(15 22 30 / 0.36); animation: fade 0.2s var(--ease); }
+.scrim[hidden] { display: none; }
+@keyframes fade { from { opacity: 0; } }
+.drawer {
+  position: absolute;
+  z-index: 20;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: 420px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slide-in 0.26s var(--ease);
+}
+.drawer[hidden] { display: none; }
+@keyframes slide-in { from { opacity: 0; transform: translateX(16px); } }
+.has-drawer .dock { right: 452px; }
+.has-drawer .hud { right: 452px; }
+.drawer-head { position: relative; padding: 20px 64px 14px 24px; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+.drawer-k { font-size: 13px; font-weight: 600; color: var(--day, var(--ink-2)); font-variant-numeric: tabular-nums; }
+.drawer-head h2 { font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
+.drawer-head h2:focus { outline: none; }
+.drawer-x { position: absolute; top: 14px; right: 14px; box-shadow: none; }
+.drawer-x:hover { background: var(--paper); }
+.grip { display: none; }
+.drawer-body { flex: 1; overflow: auto; padding: 20px 24px 32px; overscroll-behavior: contain; }
+#drawer-main { display: grid; gap: 20px; }
+.drawer-fr { font-size: 14px; color: var(--ink-3); margin-top: -12px; }
+.drawer[data-kind="place"] .figure,
+.drawer[data-kind="place"] .foot { display: none; }
+.detail-intro { font-size: 16px; line-height: 1.7; }
+.detail-section { border-top: 1px solid var(--line); padding-top: 16px; }
+.detail-section h3 { font-size: 14px; color: var(--ink-3); font-weight: 600; margin-bottom: 8px; }
+.detail-section ul { list-style: none; display: grid; gap: 8px; }
+.detail-section li { padding-left: 16px; position: relative; }
+.detail-section li::before { content: ""; position: absolute; left: 2px; top: 0.72em; width: 6px; height: 1px; background: var(--ink-3); }
+.stay { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.stay small { font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--ink-3); margin-left: 8px; }
+.facts { list-style: none; display: grid; gap: 12px; }
+.detail-section .facts li { padding: 0; }
+.detail-section .facts li::before { display: none; }
+.fact { padding: 12px 0 0; border-top: 1px dashed var(--line); font-size: 15px; line-height: 1.55; }
+.facts .fact:first-child { border-top: 0; padding-top: 0; }
+.fact-tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 0 7px; border-radius: 4px; margin-right: 8px; }
+.fact[data-status="verified"] .fact-tag { color: var(--verified); background: var(--verified-bg); }
+.fact[data-status="unverified"] .fact-tag { color: var(--unverified); background: var(--unverified-bg); }
+.fact-src { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-3); }
+.fact-src a { display: inline-flex; align-items: center; min-height: 40px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pager .btn { flex: 1; min-width: 0; justify-content: center; }
+.pager .btn:last-child { justify-content: center; }
+.btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: background-color 0.15s var(--ease);
+}
+.btn:hover { background: var(--paper); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: 0.4; cursor: default; }
+.btn.map { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn.map:hover { background: var(--ink-2); }
+.btn svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.photo { margin: 0 -24px; }
+.photo img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper-2); }
+.photo figcaption { padding: 4px 24px 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.photo figcaption a { color: inherit; display: inline-flex; align-items: center; min-height: 40px; }
+.leg-line { margin-top: 8px; }
+.leg { display: inline-flex; gap: 8px; align-items: flex-start; }
+.leg svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: 4px; }
+.near-list { list-style: none; display: grid; gap: 2px; }
+.detail-section .near-list li { padding-left: 0; }
+.detail-section .near-list li::before { display: none; }
+.near {
+  width: calc(100% + 24px);
+  min-height: 44px;
+  padding: 6px 12px;
+  margin: 0 -12px;
+  border-radius: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  transition: background-color 0.15s var(--ease);
+}
+.near:hover { background: var(--paper); }
+.near > svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.near[data-cat="sight"] > svg { color: var(--cat-sight); }
+.near[data-cat="shop"] > svg { color: var(--cat-shop); }
+.near[data-cat="food"] > svg { color: var(--cat-food); }
+.near span { display: grid; font-weight: 600; line-height: 1.35; }
+.near small { font-size: 13px; font-weight: 400; color: var(--ink-3); }
+
+.figure { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.figure h3 { font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+.figure p { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.figure-stage { width: 100%; border-radius: 12px; cursor: pointer; }
+.figure-read { font-family: var(--font-display); font-size: 18px; font-weight: 600; min-height: 28px; color: var(--ink); }
+.foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; font-size: 13px; line-height: 1.6; color: var(--ink-3); }
+.foot strong { color: var(--ink-2); font-weight: 600; }
+
+/* 스크립트가 꺼졌을 때의 정적 일정 */
+.plan { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; }
+.plan h2 { font-family: var(--font-display); font-size: 24px; }
+.plan h3 { margin-top: 24px; }
+
+/* 평면 개념도 */
+.flat-map { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; z-index: 1; }
+.flat-map:active { cursor: grabbing; }
+.flat-img, .flat-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.flat-svg { overflow: hidden; pointer-events: none; }
+#flat-route polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#flat-route .flat-walk-case, #flat-route .flat-metro-case { stroke: white; stroke-width: 7px; }
+#flat-route .flat-walk { stroke-width: 4px; }
+#flat-route .flat-metro { stroke-width: 3.5px; stroke-dasharray: 1 6; }
+#flat-route[data-day="d1"] { stroke: var(--day-1); }
+#flat-route[data-day="d2"] { stroke: var(--day-2); }
+#flat-route[data-day="d3"] { stroke: var(--day-3); }
+#flat-route[data-day] .flat-walk-case, #flat-route[data-day] .flat-metro-case { stroke: white; }
+#flat-me { fill: white; stroke-width: 3px; stroke: var(--day-1); }
+#flat-me[data-day="d2"] { stroke: var(--day-2); }
+#flat-me[data-day="d3"] { stroke: var(--day-3); }
+
+/* ── 중간 화면 ── */
+@media (max-width: 1180px) {
+  .day-title { display: none; }
+  .card { width: 340px; }
+  .drawer { width: 380px; }
+  .has-drawer .dock, .has-drawer .hud { right: 412px; }
+}
+
+/* ── 휴대폰 ── */
+@media (max-width: 860px) {
+  .hud { top: calc(10px + env(safe-area-inset-top)); left: 14px; right: 10px; }
+  .brand-title { font-size: 21px; }
+  .brand-sub { font-size: 12px; }
+  .hb-label { padding: 0; width: 40px; }
+  .hb-label span {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .hud-tools { gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 200px; }
+  #btn-in, #btn-out { display: none; }
+  .hb-group .hb:first-child { border-radius: 10px; }
+  .pop { width: min(300px, calc(100vw - 24px)); right: -88px; }
+
+  .dock { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); padding: 8px 12px 6px 8px; border-radius: 16px; }
+  .days { padding-left: 0; }
+  .day-tab { flex: 1; justify-content: center; padding: 0 6px; gap: 5px; font-size: 13px; }
+  .day-tab .day-dot { display: none; }
+  .tl { gap: 6px; }
+  .tl-play { width: 42px; height: 42px; }
+  .tl-track { margin: 0 12px 0 14px; height: 56px; }
+  .tl-ticks span.is-odd { visibility: hidden; }
+  .tl-rail { top: 37px; }
+  .node { width: 20px; height: 20px; font-size: 10.5px; }
+
+  .card { left: 8px; right: 8px; width: auto; bottom: calc(var(--dock-h, 112px) + 16px + env(safe-area-inset-bottom)); border-radius: 16px; max-height: 42dvh; }
+  .card-in { padding: 14px 16px 12px; gap: 6px; }
+  .card-t { font-size: 20px; }
+  .card-route { font-size: 16px; }
+  .card-d { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .has-thumb { grid-template-columns: 56px 1fr; column-gap: 12px; }
+  .thumb { width: 56px; height: 56px; border-radius: 10px; }
+  .card-meta { display: none; }
+  .card-in.is-day .card-meta, .card-in[data-cat] .card-meta { display: block; }
+  .card-next { padding-top: 8px; }
+  .cta, .ghost { height: 40px; padding: 0 14px; }
+
+  .drawer {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 90dvh;
+    border-radius: 18px 18px 0 0;
+    animation: sheet-in 0.28s var(--ease);
+    transition: transform 0.2s var(--ease);
+  }
+  .drawer.is-dragging { transition: none; }
+  @keyframes sheet-in { from { transform: translateY(40px); opacity: 0; } }
+  .has-drawer .dock, .has-drawer .hud { right: 8px; }
+  .has-drawer .hud { right: 10px; }
+  .drawer-head { padding: 22px 60px 12px 20px; touch-action: none; }
+  .grip { display: block; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--line-strong); }
+  .drawer-head h2 { font-size: 21px; }
+  .drawer-body { padding: 18px 20px calc(28px + env(safe-area-inset-bottom)); }
+  .photo { margin: 0 -20px; }
+  .photo figcaption { padding: 4px 20px 0; }
+}
+@media (max-width: 380px) {
+  .day-date { display: none; }
+  .ghost { padding: 0 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ── 지도 위 핀 ── */
+.pins { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  will-change: transform;
+}
+/* 일정 핀: 동그라미 + 아래 꼬리, 꼬리 끝이 그 장소예요 */
+.pin-dot {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 4px 8px 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: #fff;
+  background: var(--pin, var(--ink-3));
+  border: 2.5px solid #fff;
+  box-shadow: 0 2px 6px rgb(23 32 42 / 0.3);
+  transform-origin: 50% 100%;
+  transition: transform 0.2s var(--ease), opacity 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.pin-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 1px);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--pin, var(--ink-3));
+  transform: translateX(-50%);
+}
+.pin-n { line-height: 1; }
+.pin[data-day="d1"] { --pin: var(--day-1); --pin-soft: var(--day-1-soft); }
+.pin[data-day="d2"] { --pin: var(--day-2); --pin-soft: var(--day-2-soft); }
+.pin[data-day="d3"] { --pin: var(--day-3); --pin-soft: var(--day-3-soft); }
+/* 다른 날 장소: 번호 없이 작은 점 */
+.pin.is-other .pin-dot {
+  width: 12px;
+  height: 12px;
+  margin: 32px 16px 0;
+  border-width: 2px;
+  font-size: 0;
+  box-shadow: 0 1px 3px rgb(23 32 42 / 0.3);
+  transform-origin: 50% 50%;
+}
+.pin.is-other .pin-dot::after { display: none; }
+.pin.is-other:hover .pin-dot { transform: scale(1.3); }
+.pin.is-active { z-index: 3; }
+.pin.is-active .pin-dot { transform: scale(1.25); box-shadow: 0 0 0 6px color-mix(in srgb, var(--pin) 22%, transparent), 0 3px 10px rgb(23 32 42 / 0.32); }
+.pin:not(.is-other):hover .pin-dot { transform: scale(1.1); }
+.pin.is-active:hover .pin-dot { transform: scale(1.25); }
+.pin:focus-visible { outline-offset: -4px; border-radius: 999px; }
+.pin.is-off { visibility: hidden; }
+/* 이름표: 흰 알약, 시간은 작게 */
+.pin-name {
+  display: none;
+  position: absolute;
+  left: 38px;
+  top: 6px;
+  padding: 3px 10px 3px 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(23 32 42 / 0.18);
+}
+.pin-name small { font-size: 11.5px; font-weight: 500; color: var(--ink-3); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.pin.is-labeled .pin-name,
+.pin:hover .pin-name,
+.pin:focus-visible .pin-name,
+.pin.is-active .pin-name { display: block; }
+.pin.is-other .pin-name { top: 28px; left: 32px; }
+.pin.is-flip .pin-name { left: auto; right: 38px; }
+.pin.is-other.is-flip .pin-name { right: 32px; }
+.pin.is-active .pin-name { left: 42px; background: var(--ink); color: #fff; }
+.pin.is-active.is-flip .pin-name { left: auto; right: 42px; }
+.pin.is-active .pin-name small { color: rgb(255 255 255 / 0.72); }
+/* 일정 밖 추천: 평소엔 작은 점, 올리거나 고르면 아이콘 */
+.pin-x { align-items: center; }
+.pin-ico {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--ink-3);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgb(23 32 42 / 0.28);
+  transition: width 0.18s var(--ease), height 0.18s var(--ease), margin 0.18s var(--ease);
+}
+.pin-ico svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.15s var(--ease); }
+.pin-x[data-cat="sight"] .pin-ico { background: var(--cat-sight); }
+.pin-x[data-cat="shop"] .pin-ico { background: var(--cat-shop); }
+.pin-x[data-cat="food"] .pin-ico { background: var(--cat-food); }
+.pin-x:hover .pin-ico,
+.pin-x:focus-visible .pin-ico,
+.pin-x.is-active .pin-ico { width: 26px; height: 26px; margin: 9px; }
+.pin-x:hover .pin-ico svg,
+.pin-x:focus-visible .pin-ico svg,
+.pin-x.is-active .pin-ico svg { opacity: 1; }
+.pin-x .pin-name { left: 38px; top: 10px; }
+.pin-x.is-flip .pin-name { left: auto; right: 38px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* 동선 구간 이름표 */
+.legs { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.leg-chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(23 32 42 / 0.14);
+  will-change: transform;
+}
+.leg-chip svg { width: 14px; height: 14px; stroke: var(--ink-2); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.leg-chip.is-off { visibility: hidden; }
+.leg-chip.is-static { position: static; box-shadow: none; will-change: auto; }
+/* 파리 메트로 표지: 남색 원에 흰 M, 노선 번호는 노선 고유색 */
+.ratp, .mline {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.ratp { background: #1d2a6b; color: #fff; }
+.mline { background: #6c7a89; color: #fff; margin-left: -2px; }
+.mline[data-line="1"] { background: #ffcd00; color: #17202a; }
+/* 하루 순서: 레일 위 정류장 (도보는 점, 대중교통은 실선) */
+.stops { list-style: none; display: grid; }
+.detail-section .stops li { padding-left: 0; }
+.detail-section .stops li::before { display: none; }
+.stop { position: relative; }
+.detail-section .stop[data-next]:not([data-next=""])::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 40px;
+  bottom: -4px;
+  border-left: 3px dotted var(--rail, var(--line-strong));
+}
+.detail-section .stop[data-next="metro"]::after { border-left-style: solid; }
+.stop[data-day="d1"] { --rail: var(--day-1); }
+.stop[data-day="d2"] { --rail: var(--day-2); }
+.stop[data-day="d3"] { --rail: var(--day-3); }
+.stop-btn {
+  width: 100%;
+  min-height: 44px;
+  margin: 0 -8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-s);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  font-weight: 600;
+  transition: background-color 0.2s var(--ease);
+}
+.stop-btn:hover { background: var(--paper); }
+.stop-n {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--surface);
+  background: var(--rail);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--rail);
+}
+.stop-text { display: grid; line-height: 1.35; }
+.stop-text small { font-size: 13px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.stop-leg { display: flex; gap: 8px; align-items: center; padding: 2px 0 10px 44px; font-size: 14px; color: var(--ink-3); }
+.stop-leg svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+
+/* 지도 자료 출처 */
+.osm-credit { position: absolute; right: 12px; bottom: calc(var(--dock-h, 132px) + 14px); z-index: 3; font-size: 11px; line-height: 1; padding: 4px 7px; border-radius: 6px; color: var(--ink-2); background: color-mix(in srgb, white 72%, transparent); text-decoration: none; }
+.osm-credit:hover { text-decoration: underline; }
+.osm-credit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 평면 ↔ 3D 바꾸기 */
+.mode-switch { height: 40px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; border-radius: 10px; border: 1px solid var(--line); background: var(--paper, white); color: var(--ink); cursor: pointer; box-shadow: 0 2px 8px rgb(20 30 50 / 0.12); max-width: 230px; text-align: center; }
+.mode-switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 휴대폰 카드 접기 */
+.card-fold { display: none; }
+@media (max-width: 860px) {
+  .card-fold { display: grid; place-items: center; position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); cursor: pointer; }
+  .card-fold svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s var(--ease); }
+  .card-fold:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .card .card-in { padding-right: 44px; }
+  .card-in.is-day .card-d { -webkit-line-clamp: 1; }
+  .card.is-folded { cursor: pointer; }
+  .card.is-folded .card-fold svg { transform: rotate(180deg); }
+  .card.is-folded .card-in { padding: 10px 44px 10px 14px; gap: 2px; }
+  .card.is-folded .card-in > :not(.card-k):not(.card-head):not(.card-t),
+  .card.is-folded .card-fr { display: none; }
+  .card.is-folded .has-thumb { grid-template-columns: 1fr; }
+  .card.is-folded .card-t { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.err-note { position: fixed; left: 8px; right: 8px; top: 8px; z-index: 99; margin: 0; padding: 8px 12px; font-size: 12px; border-radius: 8px; background: rgb(40 20 20 / 0.88); color: white; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#dock">타임라인으로 건너뛰기</a>
+<main class="app" id="app">
+  <h1 class="sr-only">처음 만나는 파리, 3일 미니어처 동선</h1>
+  <section class="stage" id="stage" aria-label="파리 미니어처 도시 개념도">
+    <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+    <div class="pins" id="pins" aria-label="명소 선택"></div>
+    <a class="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a>
+  </section>
+
+  <header class="hud" id="hud">
+    <div class="brand" aria-hidden="true">
+      <p class="brand-title">파리, 3일</p>
+      <p class="brand-sub">2027년 1월 12–14일 · 미니어처 동선</p>
+    </div>
+    <nav class="hud-tools" aria-label="지도 도구">
+      <button class="hb hb-label" type="button" id="btn-plan" aria-haspopup="dialog" aria-controls="drawer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>일정표</span>
+      </button>
+      <div class="pop-wrap">
+        <button class="hb hb-label" type="button" id="btn-layers" aria-expanded="false" aria-controls="layers">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/></svg><span>추천 장소</span>
+        </button>
+        <div class="pop" id="layers" hidden>
+          <p class="pop-title">일정 밖 추천 장소</p>
+          <div class="filters" id="filters" role="group" aria-label="지도에 표시할 추천 장소"></div>
+          <p class="pop-note">구글 지도에서 리뷰가 많은 곳 위주로 골랐어요. 평점과 운영시간은 확인하지 못했어요.</p>
+          <ul class="legend" aria-label="동선 선 모양">
+            <li><svg viewBox="0 0 40 12" aria-hidden="true"><path class="lg-walk" d="M4 6h32"/></svg>도보</li>
+            <li><svg viewBox="0 0 40 12" aria-hidden="true"><path class="lg-case" d="M3 10Q20 -4 37 10"/><path class="lg-metro" d="M3 10Q20 -4 37 10"/><circle class="lg-stn" cx="3" cy="10" r="2.6"/><circle class="lg-stn" cx="37" cy="10" r="2.6"/></svg>대중교통</li>
+          </ul>
+        </div>
+      </div>
+      <span class="hb-group">
+        <button class="hb" type="button" id="btn-home" aria-label="도시 전체 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="hb" type="button" id="btn-in" aria-label="확대"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="hb" type="button" id="btn-out" aria-label="축소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      </span>
+    </nav>
+  </header>
+
+  <article class="card" id="card" aria-live="polite" aria-atomic="false"></article>
+
+  <section class="dock" id="dock" aria-label="하루 타임라인" tabindex="-1">
+    <div class="days" role="tablist" aria-label="여행 날짜" id="days"></div>
+    <div class="tl">
+      <button class="tl-play" type="button" id="tl-play" aria-label="하루 재생">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+      </button>
+      <div class="tl-track" id="tl-track" role="slider" tabindex="0" aria-label="하루 시간" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="tl-ticks" id="tl-ticks" aria-hidden="true"></div>
+        <div class="tl-rail" id="tl-rail" aria-hidden="true"></div>
+        <div class="tl-head" id="tl-head" aria-hidden="true"><span class="tl-clock" id="tl-clock">09:00</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-head" id="drawer-head">
+      <span class="grip" aria-hidden="true"></span>
+      <p class="drawer-k" id="drawer-k"></p>
+      <h2 id="drawer-title" tabindex="-1"></h2>
+      <button class="hb drawer-x" type="button" id="drawer-x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="drawer-body" id="drawer-body">
+      <div id="drawer-main"></div>
+      <section class="figure" id="figure" aria-labelledby="figure-title">
+        <h3 id="figure-title">선으로 그린 다섯 명소</h3>
+        <p>개선문, 에펠탑, 루브르, 노트르담, 사크레쾨르를 한 받침 위에 세웠어요. 올려 보면 그 명소가 올라오고, 누르면 지도에서 그 장소로 가요.</p>
+        <div class="figure-stage" id="hl-stage"></div>
+        <p class="figure-read" id="hl-read" aria-live="polite"></p>
+      </section>
+      <footer class="foot" id="foot">
+        <p><strong>여행 동선을 이해하기 위한 3D 지도</strong>예요. 지형, 건물, 도로, 강, 가로수는 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">오픈스트리트맵</a> 실제 자료(© OpenStreetMap 기여자, ODbL)로 그렸고, 높이만 1.15배로 살짝 키웠어요. 에펠탑, 개선문, 루브르 피라미드, 오벨리스크는 실제 크기에 맞춰 따로 만들었어요. 도보 동선은 오픈스트리트맵 도보 길찾기로 그린 예시 경로예요.</p>
+        <p>일정은 프로젝트 공유 문서 「광청아 필드스터디 유럽 일정」의 정석 균형형(Tineo 투표 기본안)을 따랐어요.</p>
+        <p>운영시간과 요금은 각 장소의 공식 사이트에서 2026년 12월 16일 확인했고, 장소 설명의 링크로 출처를 남겼어요. 확인하지 못한 정보는 미확인으로 따로 표시했어요. 체류 시간은 원 일정 시간표를 바탕으로 한 추천값이에요.</p>
+      </footer>
+    </div>
+  </aside>
+
+  <section class="plan" id="plan" aria-labelledby="plan-title">
+    <noscript><h2 id="plan-title">3일 일정 전체</h2>
+<h3>1일차 1월 12일 화요일, 에펠탑과 센강, 오르세</h3><p>트로카데로에서 에펠탑을 보고 오른 뒤, 센강을 따라 동쪽으로 걸어 노트르담까지.</p>
+<ol><li><p><strong>09:00 트로카데로 광장</strong> (Place du Trocadéro)</p>
+<p>센강 건너편에서 에펠탑 전체를 정면으로 마주 보는 언덕 위 광장.</p><p>추천 경험: 샤요궁 테라스에서 에펠탑 전신 사진 찍기, 이른 아침이라 붐비기 전에 여유 있게 둘러보기</p><p>권장 체류 시간(추천값): 약 30분</p><p>이동 참고: 다음 장소 에펠탑까지는 이에나 다리를 건너 걸어서 이동(도보 약 10분, 추정).</p><p>다음 장소까지 도보: 이에나 다리 건너 도보 약 10분(추정)</p>
+<ul><li>미확인: 야외 공공 광장이에요. 별도 운영시간·요금은 확인하지 않았어요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Place%20du%20Trocad%C3%A9ro%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>09:45 에펠탑 2층 (계단)</strong> (Tour Eiffel)</p>
+<p>1889년 만국박람회 때 세운 파리의 상징. 계단으로 2층 전망대까지 올라가요.</p><p>추천 경험: 674계단을 걸어 오르며 철골 구조를 가까이 보기, 2층에서 센강과 트로카데로 내려다보기</p><p>권장 체류 시간(추천값): 약 2시간 (대기 포함)</p><p>이동 참고: 내려온 뒤 센강 강변을 따라 알렉상드르 3세 다리까지 도보 약 25분(원 일정 기준).</p><p>다음 장소까지 도보: 센강 강변 도보 약 25분(원 일정)</p>
+<ul><li>공식 확인: 운영 09:30~23:00 (2026년 12월 공식 사이트 표시 기준). <a href="https://www.toureiffel.paris/en/rates-opening-times">에펠탑 공식 요금·운영시간</a>, 2026년 12월 16일 확인</li><li>공식 확인: 2층 계단권 성인 €14.80 (2026 요금). 계단권은 방문 60일 전부터 판매. <a href="https://www.toureiffel.paris/en/rates-offers/ticket-second-floor-stairs">에펠탑 공식 2층 계단권</a>, 2026년 12월 16일 확인</li><li>미확인: 2027년 1월 적용 요금은 공식 사이트에서 확인하지 못했어요. 예약할 때 최종 금액을 확인하세요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Tour%20Eiffel%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>12:30 알렉상드르 3세 다리</strong> (Pont Alexandre III)</p>
+<p>네 모서리 기둥 위 금빛 조각상이 눈에 띄는, 센강에서 가장 화려한 다리.</p><p>추천 경험: 다리 위에서 앵발리드의 금빛 돔 바라보기, 강변 산책로를 따라 오르세까지 걷기</p><p>권장 체류 시간(추천값): 약 20분</p><p>이동 참고: 점심은 Rue Cler 근처에서. 강변 산책로를 따라 오르세 미술관까지 걸어서 이동(원 일정 기준).</p><p>다음 장소까지 도보: 강변 산책로 따라 도보(원 일정)</p>
+<ul><li>미확인: 야외 다리라 운영시간·요금 정보는 해당 없어요(공식 확인 안 함).</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Pont%20Alexandre%20III%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>14:00 오르세 미술관</strong> (Musée d'Orsay)</p>
+<p>옛 기차역을 고쳐 만든 미술관. 인상파 회화를 가장 많이 볼 수 있는 곳.</p><p>추천 경험: 5층 인상파 전시실에서 모네, 르누아르, 반 고흐 보기, 큰 시계 창 너머로 센강과 루브르 바라보기</p><p>권장 체류 시간(추천값): 2~3시간</p><p>이동 참고: 퐁데자르까지 강변 도보 약 10분(원 일정 기준).</p><p>다음 장소까지 도보: 강변 도보 약 10분(원 일정)</p>
+<ul><li>공식 확인: 화~일 09:30~18:00, 월요일 휴관. 목요일은 21:45까지 야간 개장. <a href="https://www.musee-orsay.fr/en/visit/admission-opening-times-tickets">오르세 공식 운영시간</a>, 2026년 12월 16일 확인</li><li>공식 확인: 일반 €16(온라인), €14(현장). 온라인 시간 예약 권장. <a href="https://www.musee-orsay.fr/en/Visit/rates">오르세 공식 요금</a>, 2026년 12월 16일 확인</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Mus%C3%A9e%20d'Orsay%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>17:00 퐁데자르와 시테섬</strong> (Pont des Arts)</p>
+<p>루브르와 프랑스 학사원을 잇는 보행자 전용 철제 다리.</p><p>추천 경험: 다리 위에서 시테섬 끝과 퐁뇌프 바라보기, 해 질 무렵 센강 풍경 감상</p><p>권장 체류 시간(추천값): 약 20분</p><p>이동 참고: 강변을 따라 노트르담까지 도보 약 15~20분(추정).</p><p>다음 장소까지 도보: 강변 도보 약 15~20분(추정)</p>
+<ul><li>미확인: 야외 다리라 운영시간·요금 정보는 해당 없어요(공식 확인 안 함).</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Pont%20des%20Arts%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>17:30 노트르담 대성당</strong> (Cathédrale Notre-Dame de Paris)</p>
+<p>2024년 12월 다시 문을 연 시테섬의 고딕 대성당.</p><p>추천 경험: 복원 후 밝아진 내부와 장미창 보기, 성당 앞 광장의 파리 거리 기준점(포앵 제로) 찾기</p><p>권장 체류 시간(추천값): 약 45분</p><p>이동 참고: 저녁은 다리를 건너 생미셸, 라탱 지구로. 숙소까지는 메트로.</p>
+<ul><li>공식 확인: 입장 무료. 월~금 07:55~19:00(목 22:00까지), 마지막 입장은 마감 30분 전. 이날(화)은 18:30까지 입장. <a href="https://www.notredamedeparis.fr/en/faq/opening-hours/">노트르담 공식 운영시간</a>, 2026년 12월 16일 확인</li><li>공식 확인: 무료 시간 예약은 선택이며, 방문 당일 몇 시간 전에만 열려요. 유료 티켓을 파는 외부 사이트는 공식이 아니에요. <a href="https://www.notredamedeparis.fr/en/visit/reservation-free/">노트르담 공식 무료 예약</a>, 2026년 12월 16일 확인</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Cath%C3%A9drale%20Notre-Dame%20de%20Paris">지도에서 보기</a></p></li></ol>
+<h3>2일차 1월 13일 수요일, 루브르와 마레</h3><p>오전에 루브르를 보고, 정원과 회랑을 지나 마레 지구에서 하루를 마무리.</p>
+<ol><li><p><strong>09:00 루브르 박물관</strong> (Musée du Louvre)</p>
+<p>옛 왕궁을 그대로 쓰는 박물관. 유리 피라미드가 입구예요.</p><p>추천 경험: 모나리자, 밀로의 비너스, 사모트라케의 니케 순서로 보기, 덜 붐비는 리슐리외관부터 시작하기(원 일정 팁)</p><p>권장 체류 시간(추천값): 4~5시간 (점심 포함)</p><p>이동 참고: 지하 푸드코트에서 점심 후 서쪽 튈르리 정원으로 걸어서 이동.</p><p>다음 장소까지 도보: 정원까지 도보</p>
+<ul><li>공식 확인: 화요일 휴관. 월·목·토·일 09:00~18:00, 수·금 09:00~21:00. 이날(수)은 야간 개장. <a href="https://www.louvre.fr/en/visit/hours-admission">루브르 공식 운영시간·요금</a>, 2026년 12월 16일 확인</li><li>공식 확인: 유럽경제지역(EEA) 밖 거주 성인 €32. 무료 대상도 시간 지정 예약 권장. <a href="https://www.louvre.fr/en/visit/hours-admission">루브르 공식 운영시간·요금</a>, 2026년 12월 16일 확인</li><li>미확인: 공식 페이지끼리 운영시간 표기가 일부 달랐어요. 예약할 때 다시 확인하세요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Mus%C3%A9e%20du%20Louvre%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>14:00 튈르리 정원</strong> (Jardin des Tuileries)</p>
+<p>루브르와 콩코르드 광장 사이에 곧게 뻗은 옛 왕실 정원.</p><p>추천 경험: 둥근 연못가 초록 철제 의자에서 쉬어 가기, 콩코르드와 개선문까지 이어지는 일직선 축 바라보기</p><p>권장 체류 시간(추천값): 약 40분</p><p>이동 참고: 정원 북쪽으로 나와 리볼리 거리를 따라 팔레 루아얄까지 도보.</p><p>다음 장소까지 도보: 리볼리 거리 따라 도보</p>
+<ul><li>공식 확인: 11월~3월 07:30~19:30 개방. <a href="https://www.louvre.fr/en/explore/the-gardens">루브르 공식 정원 안내</a>, 2026년 12월 16일 확인</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Jardin%20des%20Tuileries%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>15:00 팔레 루아얄</strong> (Palais-Royal)</p>
+<p>흑백 줄무늬 기둥과 조용한 회랑이 있는 옛 왕궁 정원.</p><p>추천 경험: 뷔렌의 줄무늬 기둥 사이에서 사진 찍기, 나무 사이 회랑을 따라 천천히 걷기</p><p>권장 체류 시간(추천값): 약 40분</p><p>이동 참고: 마레까지 메트로 1호선 Saint-Paul역, 또는 도보 약 30분(원 일정 기준).</p><p>다음 장소까지 대중교통: 메트로 1호선 Saint-Paul(도보 약 30분도 가능, 원 일정)</p>
+<ul><li>공식 확인: 10월 1일~3월 31일 08:00~20:30, 자유 관람. <a href="https://www.domaine-palais-royal.fr/visiter/informations-pratiques">팔레 루아얄 공식 안내</a>, 2026년 12월 16일 확인</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Jardin%20du%20Palais-Royal%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>16:30 마레 지구와 보주 광장</strong> (Place des Vosges)</p>
+<p>붉은 벽돌 건물이 네모나게 감싼, 파리에서 가장 오래된 계획 광장.</p><p>추천 경험: 광장을 둘러싼 아케이드 아래 걷기, 로지에 거리에서 팔라펠로 저녁</p><p>권장 체류 시간(추천값): 약 1시간 30분</p><p>이동 참고: 숙소까지는 메트로(원 일정 기준).</p>
+<ul><li>미확인: 야외 광장이에요. 광장 공원의 개방 시간은 공식 확인하지 못했어요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Place%20des%20Vosges%2C%20Paris">지도에서 보기</a></p></li></ol>
+<h3>3일차 1월 14일 목요일, 몽마르트르, 오페라, 개선문</h3><p>언덕 위 몽마르트르에서 시작해 오페라를 지나 샹젤리제를 걸어 개선문에서 해질녘을 맞이.</p>
+<ol><li><p><strong>09:30 사크레쾨르 대성당</strong> (Basilique du Sacré-Cœur)</p>
+<p>몽마르트르 언덕 꼭대기의 하얀 대성당. 파리 시내가 한눈에 내려다보여요.</p><p>추천 경험: 성당 앞 계단에서 파리 시내 전망 보기, 여유가 되면 돔 280계단 오르기(유료, 현장 매표)</p><p>권장 체류 시간(추천값): 약 1시간</p><p>이동 참고: 성당 서쪽 골목으로 테르트르 광장까지 도보 몇 분.</p><p>다음 장소까지 도보: 골목 따라 도보 몇 분</p>
+<ul><li>공식 확인: 성당 매일 06:30~22:30, 입장 무료. <a href="https://www.sacre-coeur-montmartre.com/en/info-and-visits/practical-information/hours-and-directions/">사크레쾨르 공식 운영시간</a>, 2026년 12월 16일 확인</li><li>공식 확인: 돔 10:15~17:30(마지막 입장 17:00), 정오 휴식. 보수나 날씨로 닫힐 수 있어 전날 확인 권장. <a href="https://www.sacre-coeur-montmartre.com/en/info-and-visits/the-dome-tour/">사크레쾨르 공식 돔 관람</a>, 2026년 12월 16일 확인</li><li>미확인: 돔 요금과 푸니쿨라의 Navigo 사용 여부는 이번에 공식 확인하지 못했어요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Basilique%20du%20Sacr%C3%A9-C%C5%93ur%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>10:30 테르트르 광장</strong> (Place du Tertre)</p>
+<p>화가들이 이젤을 펴고 초상화를 그리는 몽마르트르의 작은 광장.</p><p>추천 경험: 화가들이 그림 그리는 모습 구경하기, 언덕 골목을 따라 몽마르트르 산책</p><p>권장 체류 시간(추천값): 약 1시간</p><p>이동 참고: 점심은 언덕 아래 Bouillon Pigalle. 이후 메트로로 오페라까지. 소매치기와 팔찌 강매 주의.</p><p>다음 장소까지 대중교통: 점심 후 Pigalle에서 메트로로 오페라까지(원 일정)</p>
+<ul><li>미확인: 야외 광장이라 운영시간·요금 정보는 해당 없어요(공식 확인 안 함).</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Place%20du%20Tertre%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>13:30 오페라 가르니에</strong> (Palais Garnier)</p>
+<p>금빛 장식과 초록 돔이 화려한 19세기 오페라 극장.</p><p>추천 경험: 정면 외관과 지붕 조각 감상(무료), 선택: 내부 자율 관람으로 대계단과 샤갈 천장화 보기</p><p>권장 체류 시간(추천값): 외관만 약 15분, 내부 관람 시 약 1시간 30분</p><p>이동 참고: 바로 뒤편 갤러리 라파예트까지 도보 약 3분(추정).</p><p>다음 장소까지 도보: 도보 약 3분(추정)</p>
+<ul><li>공식 확인: 내부 자율 관람 EEA 밖 성인 €25. 리허설로 관람 구역이 예고 없이 닫힐 수 있어요. <a href="https://www.operadeparis.fr/en/visits/palais-garnier">파리 국립 오페라 공식 관람 안내</a>, 2026년 12월 16일 확인</li><li>미확인: 관람 운영시간은 공식 페이지끼리 달라 확정하지 못했어요. 방문 전 확인하세요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Palais%20Garnier%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>14:15 갤러리 라파예트 옥상</strong> (Galeries Lafayette Haussmann)</p>
+<p>스테인드글라스 돔이 있는 백화점. 옥상에서 파리 지붕들이 펼쳐져요.</p><p>추천 경험: 중앙홀에서 돔 천장 올려다보기, 무료 옥상에서 오페라와 에펠탑 바라보기</p><p>권장 체류 시간(추천값): 약 45분</p><p>이동 참고: 콩코르드 광장까지 메트로 또는 도보 약 20분(원 일정 기준).</p><p>다음 장소까지 대중교통: 메트로(도보 약 20분도 가능, 원 일정)</p>
+<ul><li>공식 확인: 옥상은 무료, 예약 없이 매장 운영시간에 개방. 비나 강풍 때는 임시로 닫혀요. <a href="https://haussmann.galerieslafayette.com/en/the-terrace-at-galeries-lafayette/">갤러리 라파예트 공식 옥상 안내</a>, 2026년 12월 16일 확인</li><li>공식 확인: 겨울 아이스링크 기간(공지 기준 11월 20일~1월 6일)엔 옥상 일반 개방이 중단돼요. 1월 14일은 그 이후예요. <a href="https://haussmann.galerieslafayette.com/en/the-terrace-at-galeries-lafayette/">갤러리 라파예트 공식 옥상 안내</a>, 2026년 12월 16일 확인</li><li>미확인: 매장 마감 시각은 공식 페이지끼리 20:00과 20:30으로 달랐어요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Galeries%20Lafayette%20Haussmann%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>15:30 콩코르드 광장과 샹젤리제</strong> (Place de la Concorde)</p>
+<p>오벨리스크가 선 파리에서 가장 큰 광장. 여기서 샹젤리제가 시작돼요.</p><p>추천 경험: 오벨리스크와 분수 사이에서 튈르리와 개선문 축 바라보기, 샹젤리제 거리를 따라 개선문까지 걷기</p><p>권장 체류 시간(추천값): 광장 약 20분, 샹젤리제 걷기 약 40분</p><p>이동 참고: 샹젤리제를 따라 개선문까지 걷거나 메트로 1호선 이용.</p><p>다음 장소까지 도보: 샹젤리제 따라 도보(메트로 1호선도 가능)</p>
+<ul><li>미확인: 야외 광장이라 운영시간·요금 정보는 해당 없어요(공식 확인 안 함).</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Place%20de%20la%20Concorde%2C%20Paris">지도에서 보기</a></p></li><li><p><strong>17:00 개선문 전망대</strong> (Arc de Triomphe)</p>
+<p>12개 대로가 모이는 에투알 광장 한가운데 선 개선문.</p><p>추천 경험: 284계단을 올라 옥상 전망 테라스 가기, 해 질 녘 샹젤리제와 에펠탑 야경 보기</p><p>권장 체류 시간(추천값): 약 1시간</p><p>이동 참고: 로터리를 건너지 말고 지하도로 들어가요. 숙소까지는 메트로.</p>
+<ul><li>공식 확인: 10월 1일~3월 31일 수~월 10:00~22:30, 화요일은 11:00 개장. 마지막 입장은 마감 45분 전. <a href="https://www.paris-arc-de-triomphe.fr/en/visit/practical-information">개선문 공식 안내</a>, 2026년 12월 16일 확인</li><li>미확인: 요금은 공식 페이지끼리 €16, €18, €22로 달라 확정하지 못했어요. 예매할 때 확인하세요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Arc%20de%20Triomphe%2C%20Paris">지도에서 보기</a></p></li></ol>
+<h3>일정 밖 추천 장소</h3><p>구글 지도에서 리뷰가 많은 유명 장소 위주로 골랐어요. 평점, 리뷰 수, 운영시간은 실시간으로 확인하지 못해 적지 않았어요. 가기 전에 지도 링크에서 확인하세요.</p><ul><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Sainte-Chapelle%2C%20Paris">생트샤펠</a>: 벽 전체가 스테인드글라스로 된 시테섬의 왕실 예배당.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Panth%C3%A9on%2C%20Paris">팡테옹</a>: 위인들이 잠든 라탱 지구 언덕 위의 신고전주의 건물.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Jardin%20du%20Luxembourg%2C%20Paris">뤽상부르 정원</a>: 궁전 앞 연못과 조각상이 있는 파리 사람들의 산책 정원.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Les%20Invalides%2C%20Paris">앵발리드</a>: 금빛 돔 아래 나폴레옹 묘와 군사 박물관.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Mus%C3%A9e%20Rodin%2C%20Paris">로댕 미술관</a>: 「생각하는 사람」이 정원에 놓인 조각 미술관.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Mus%C3%A9e%20de%20l'Orangerie%2C%20Paris">오랑주리 미술관</a>: 모네의 대형 「수련」 연작이 둥근 방을 두른 미술관.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Grand%20Palais%2C%20Paris">그랑 팔레</a>: 유리와 철로 된 거대한 지붕의 전시장.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Pont%20Neuf%2C%20Paris">퐁뇌프</a>: 이름과 달리 파리에서 가장 오래된 다리.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Centre%20Pompidou%2C%20Paris">퐁피두 센터</a>: 배관과 에스컬레이터가 바깥으로 드러난 현대미술관.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=H%C3%B4tel%20de%20Ville%2C%20Paris">파리 시청</a>: 광장 앞에 선 화려한 르네상스풍 시청사.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Moulin%20Rouge%2C%20Paris">물랭 루주</a>: 빨간 풍차로 유명한 몽마르트르 아래 카바레.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=%C3%89glise%20Saint-Germain-des-Pr%C3%A9s%2C%20Paris">생제르맹데프레 성당</a>: 파리에 남은 가장 오래된 성당 가운데 하나.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Canal%20Saint-Martin%2C%20Paris">생마르탱 운하</a>: 철제 보행교와 수문이 이어지는 운하 산책길.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Mus%C3%A9e%20Picasso%20Paris%2C%20Paris">피카소 미술관</a>: 마레의 저택에 자리한 피카소 작품 미술관.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Champ%20de%20Mars%2C%20Paris">샹드마르스</a>: 에펠탑 앞으로 길게 펼쳐진 잔디 공원.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=La%20Madeleine%2C%20Paris">마들렌 성당</a>: 그리스 신전처럼 기둥이 둘러선 성당.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Le%20Mur%20des%20je%20t'aime%2C%20Paris">사랑해 벽</a>: 여러 언어의 &quot;사랑해&quot;가 적힌 몽마르트르의 타일 벽.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Printemps%20Haussmann%2C%20Paris">프랭탕 오스만</a>: 라파예트 옆 백화점, 옥상 테라스로도 알려진 곳.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Le%20Bon%20March%C3%A9%20Rive%20Gauche%2C%20Paris">르 봉 마르셰</a>: 좌안의 오래된 백화점.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=La%20Grande%20%C3%89picerie%20de%20Paris%2C%20Paris">라 그랑드 에피스리</a>: 봉 마르셰 옆 식료품관, 먹거리 기념품 쇼핑.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Shakespeare%20and%20Company%2C%20Paris">셰익스피어 앤 컴퍼니</a>: 노트르담 건너편의 영어 서점.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=La%20Samaritaine%2C%20Paris">라 사마리텐</a>: 퐁뇌프 옆, 아르누보 장식을 되살린 백화점.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Merci%2C%20Paris">메르시</a>: 마레 근처의 라이프스타일 편집숍.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Pierre%20Herm%C3%A9%20Bonaparte%2C%20Paris">피에르 에르메</a>: 마카롱으로 유명한 파티스리.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Ladur%C3%A9e%20Champs-%C3%89lys%C3%A9es%2C%20Paris">라뒤레 샹젤리제</a>: 샹젤리제의 마카롱 찻집.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Caf%C3%A9%20de%20Flore%2C%20Paris">카페 드 플로르</a>: 생제르맹데프레의 오래된 문학 카페.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Angelina%20Rivoli%2C%20Paris">앙젤리나</a>: 진한 핫초콜릿과 몽블랑으로 알려진 찻집.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=L'As%20du%20Fallafel%2C%20Paris">라스 뒤 팔라펠</a>: 로지에 거리 팔라펠 집. 2일차 저녁 후보.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Bouillon%20Chartier%20Grands%20Boulevards%2C%20Paris">부이용 샤르티에</a>: 저렴한 프랑스 가정식 식당. 3일차 저녁 후보.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Bouillon%20Pigalle%2C%20Paris">부이용 피갈</a>: 부이용 스타일 식당. 3일차 점심 후보.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Berthillon%2C%20Paris">베르티용</a>: 생루이섬의 아이스크림 가게.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Stohrer%2C%20Paris">스토레</a>: 몽토르괴유 거리의 오래된 빵집, 파티스리.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Du%20Pain%20et%20des%20Id%C3%A9es%2C%20Paris">뒤 팽 에 데 지데</a>: 생마르탱 운하 근처의 빵집.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Le%20Procope%2C%20Paris">르 프로코프</a>: 생제르맹의 오래된 카페 겸 레스토랑.</li></ul></noscript>
+  </section>
+</main>
+
+<script type="module">
+import{b as ge,c as ye,d as N,e as U,f as ve,g as ot,h as kt,j as be,k as $e}from"./js/chunk-PS3CVH6C.js";var we={alex:{file:"alex.jpg",title:"Pont_Alexandre_III_depuis_pont_de_la_Concorde_Paris.jpg",artist:"Jebulon",license:"CC0",page:"https://commons.wikimedia.org/wiki/File:Pont_Alexandre_III_depuis_pont_de_la_Concorde_Paris.jpg",kb:115},orsay:{file:"orsay.jpg",title:"Mus\xE9e_d'Orsay,_North-West_view,_Paris_7e_140402.jpg",artist:"DXR",license:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_d%27Orsay,_North-West_view,_Paris_7e_140402.jpg",kb:145},arts:{file:"arts.jpg",title:"Paris_Pont_des_Arts.jpg",artist:"Myrabella",license:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Paris_Pont_des_Arts.jpg",kb:92},nd:{file:"nd.jpg",title:"Notre-Dame_de_Paris,_4_October_2017.jpg",artist:"Ali Sabbagh",license:"CC0",page:"https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris,_4_October_2017.jpg",kb:198},louvre:{file:"louvre.jpg",title:"Louvre_Pyramid.jpg",artist:"Hteink.min",license:"CC BY-SA 3.0",page:"https://en.wikipedia.org/wiki/File:Louvre_Pyramid.jpg",kb:188},tuil:{file:"tuil.jpg",title:"Crowd_in_the_Jardin_des_Tuileries,_Paris_July_2014.jpg",artist:"Guilhem Vellut from Tokyo, Japan",license:"CC BY 2.0",page:"https://commons.wikimedia.org/wiki/File:Crowd_in_the_Jardin_des_Tuileries,_Paris_July_2014.jpg",kb:246},tertre:{file:"tertre.jpg",title:"Restaurants,_Place_du_Tertre,_Paris_30_September_2019.jpg",artist:"Pierre Blach\xE9 from Paris, France",license:"CC0",page:"https://commons.wikimedia.org/wiki/File:Restaurants,_Place_du_Tertre,_Paris_30_September_2019.jpg",kb:226},conc:{file:"conc.jpg",title:"Place_de_la_Concorde_from_the_Eiffel_Tower,_Paris_April_2011.jpg",artist:"Cristian Bortes from Cluj-Napoca, Romania",license:"CC BY 2.0",page:"https://commons.wikimedia.org/wiki/File:Place_de_la_Concorde_from_the_Eiffel_Tower,_Paris_April_2011.jpg",kb:251},pr:{file:"pr.jpg",title:"Palais Royal et les Colonnes de Buren.jpg",artist:"ros k @ getfunky_paris",license:"CC BY 2.0",page:"https://commons.wikimedia.org/wiki/File:Palais_Royal_et_les_Colonnes_de_Buren.jpg",kb:137},vosges:{file:"vosges.jpg",title:"Plaza de los Vosgos, Par\xEDs, Francia, 2022-10-30, DD 58.jpg",artist:"Diego Delso",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Plaza_de_los_Vosgos,_Par%C3%ADs,_Francia,_2022-10-30,_DD_58.jpg",kb:199},sc:{file:"sc.jpg",title:"Basilique du Sacr\xE9-C\u0153ur de Montmartre - Paris - GT-01 - 2024.jpg",artist:"Terragio67",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Basilique_du_Sacr%C3%A9-C%C5%93ur_de_Montmartre_-_Paris_-_GT-01_-_2024.jpg",kb:245},gl:{file:"gl.jpg",title:"Galerie Lafayette Haussmann Dome.jpg",artist:"Benh LIEU SONG (Flickr)",license:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Galerie_Lafayette_Haussmann_Dome.jpg",kb:598},arc:{file:"arc.jpg",title:"Arc de Triomphe de l'\xC9toile at night vertical fix.jpg",artist:"Wilfredo Rodr\xEDguez (Wilfredor)",license:"CC0",page:"https://commons.wikimedia.org/wiki/File:Arc_de_Triomphe_de_l%27%C3%89toile_at_night_vertical_fix.jpg",kb:157},eiffel:{file:"eiffel.jpg",title:"Eiffel Tower Paris June 2010.jpg",artist:"King of Hearts",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Eiffel_Tower_Paris_June_2010.jpg",kb:228},troca:{file:"troca.jpg",title:"Palais de Chaillot - 20150801 16h02 (10625).jpg",artist:"Medium69 (William Crochot)",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Palais_de_Chaillot_-_20150801_16h02_(10625).jpg",kb:265},garnier:{file:"garnier.jpg",title:"Paris Opera Garnier salon du glacier exterior 01.jpg",artist:"Freepenguin",license:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Paris_Opera_Garnier_salon_du_glacier_exterior_01.jpg",kb:203}};document.documentElement.classList.add("js");var b=t=>document.querySelector(t);addEventListener("error",t=>{let e=document.createElement("p");e.className="err-note",e.setAttribute("role","status"),e.textContent="\uC624\uB958: "+String(t.message||t.error||"").slice(0,120),document.body.append(e),setTimeout(()=>e.remove(),15e3)});var p=t=>String(t).replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]),et=t=>N.find(e=>e.id===t),at=t=>U.find(e=>e.id===t),ct=t=>ot.find(e=>e.id===t),Lt=t=>U.filter(e=>e.day===t).sort((e,a)=>e.order-a.order),Ut=(t,e)=>Math.hypot(t.pos[0]-e.pos[0],t.pos[1]-e.pos[1]),Xe=65,Rt=window.matchMedia("(prefers-reduced-motion: reduce)"),Y=window.matchMedia("(max-width: 860px)");for(let t of ot){let e=U.reduce((a,i)=>Ut(t,i)<Ut(t,a)?i:a,U[0]);t.near=e,t.nearDay=e.day,t.nearM=Math.round(Ut(t,e)*Xe/50)*50}var D={map:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 1 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',sight:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M5 10h14M12 4l8 6H4z M7 10v8M12 10v8M17 10v8"/></svg>',shop:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',food:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h12v3a6 6 0 0 1-12 0z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v4M12 3v4"/></svg>',walk:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M12 15l-1-5 4 2 2 3M11 10l-3 2-1 3"/></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',list:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',ext:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>',metro:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M8 21l2-4M16 21l-2-4M5 11h14"/><circle cx="9" cy="14" r="0.6"/><circle cx="15" cy="14" r="0.6"/></svg>'},r={day:"d1",place:null,mode:"day",clock:0,cats:{sight:!0,shop:!0,food:!0}},F={on:!1,raf:0,last:0},lt=t=>{let[e,a]=t.split(":").map(Number);return e*60+a},xt=t=>{let e=Math.round(t);return`${String(Math.floor(e/60)).padStart(2,"0")}:${String(e%60).padStart(2,"0")}`};function Ae(t,e){let a=t.match(/(\d+)(?:~(\d+))?\s*시간(?:\s*(\d+)\s*분)?/);return a?(+a[1]+ +(a[2]||a[1]))/2*60+ +(a[3]||0):(a=t.match(/(\d+)(?:~(\d+))?\s*분/),a?(+a[1]+ +(a[2]||a[1]))/2:/몇 분/.test(t)?5:e)}var Ke=t=>t.mode==="metro"?20:Ae(t.text.replace(/\(.*?\)/g,""),15),Zt={};function K(t){if(Zt[t])return Zt[t];let e=Lt(t),a=[];return e.forEach((i,n)=>{let s=lt(i.time),c=e[n+1];if(c){let m=lt(c.time),g=Math.min(Ke(i.leg||{mode:"walk",text:""}),(m-s)*.6);a.push({kind:"stop",i:n,t0:s,t1:m-g,play:2.6}),a.push({kind:"leg",i:n,t0:m-g,t1:m,play:Math.max(1.8,Math.min(4,1.4+g*.1))})}else a.push({kind:"stop",i:n,t0:s,t1:s+Math.min(120,Ae(i.stay,60)),play:2.6})}),Zt[t]={stops:e,segs:a,start:a[0].t0,end:a[a.length-1].t1}}function ht(t,e){for(let i of t.segs)if(e<i.t1)return{seg:i,f:Math.max(0,(e-i.t0)/Math.max(1e-6,i.t1-i.t0))};return{seg:t.segs[t.segs.length-1],f:1}}var Je=t=>t*t*(3-2*t),It=b("#days");It.innerHTML=N.map(t=>`
+  <button class="day-tab" role="tab" type="button" id="tab-${t.id}" data-day="${t.id}" aria-selected="false" tabindex="-1">
+    <span class="day-dot" aria-hidden="true"></span><b>${t.n}\uC77C\uCC28</b><span class="day-date">${p(t.short)}</span><span class="day-title">${p(t.title)}</span>
+  </button>`).join("");It.addEventListener("click",t=>{let e=t.target.closest(".day-tab");e&&yt(e.dataset.day)});It.addEventListener("keydown",t=>{let e=N.findIndex(i=>i.id===r.day),a=null;t.key==="ArrowRight"&&(a=(e+1)%N.length),t.key==="ArrowLeft"&&(a=(e-1+N.length)%N.length),t.key==="Home"&&(a=0),t.key==="End"&&(a=N.length-1),a!=null&&(t.preventDefault(),yt(N[a].id),b(`#tab-${N[a].id}`).focus())});var zt=b("#pins");zt.innerHTML=U.map(t=>{let e=et(t.day);return`<button class="pin" type="button" data-id="${t.id}" data-day="${t.day}" aria-label="${e.n}\uC77C\uCC28 ${t.order}\uBC88, ${p(t.time)} ${p(t.name)}">
+    <span class="pin-dot" aria-hidden="true"><span class="pin-n">${t.order}</span></span><span class="pin-name" aria-hidden="true"><small>${p(t.time)}</small>${p(t.name)}</span></button>`}).join("")+ot.map(t=>`<button class="pin pin-x" type="button" data-id="${t.id}" data-cat="${t.cat}" aria-label="\uCD94\uCC9C ${kt[t.cat]}, ${p(t.name)}">
+    <span class="pin-ico" aria-hidden="true">${D[t.cat]}</span><span class="pin-name" aria-hidden="true">${p(t.name)}</span></button>`).join("");var te=new Map([...zt.querySelectorAll(".pin")].map(t=>[t.dataset.id,t]));zt.addEventListener("click",t=>{let e=t.target.closest(".pin");e&&nt(e.dataset.id)});var ee=b("#filters");ee.innerHTML=Object.entries(kt).map(([t,e])=>`
+  <button class="chip" type="button" data-cat="${t}" aria-pressed="true">${D[t]}${e}<span class="chip-n">${ot.filter(a=>a.cat===t).length}</span></button>`).join("");ee.addEventListener("click",t=>{let e=t.target.closest(".chip");if(!e)return;let a=e.dataset.cat;r.cats[a]=!r.cats[a],e.setAttribute("aria-pressed",String(r.cats[a])),Yt()});var ae=b("#btn-layers"),qt=b("#layers");function se(t){qt.hidden=!t,ae.setAttribute("aria-expanded",String(t))}ae.addEventListener("click",()=>se(qt.hidden));document.addEventListener("pointerdown",t=>{!qt.hidden&&!t.target.closest(".pop-wrap")&&se(!1)});var B=b("#stage"),dt=!1;(function(){let e=b("#snow"),a=e&&e.getContext("2d");if(!a)return;let i=0,n=0,s=1,c=[],m=0,g=0,h=!0,v=j=>{let w=Math.random();return{x:Math.random()*i,y:j??Math.random()*n,r:.8+w*2.6,vy:14+w*34,sway:6+w*14,ph:Math.random()*Math.PI*2,f:.4+Math.random()*.8,a:.45+w*.5}};function _(){let j=B.getBoundingClientRect();s=Math.min(2,window.devicePixelRatio||1),i=Math.max(1,j.width),n=Math.max(1,j.height),e.width=Math.round(i*s),e.height=Math.round(n*s),a.setTransform(s,0,0,s,0,0);let w=Math.round(Math.min(260,i*n/5200));for(;c.length<w;)c.push(v());c.length=w,T(0)}function T(j){a.clearRect(0,0,i,n);for(let w of c){j&&(w.y+=w.vy*j,w.ph+=w.f*j,w.y>n+6&&Object.assign(w,v(-6)));let At=w.x+Math.sin(w.ph)*w.sway;a.beginPath(),a.fillStyle=`rgba(255,255,255,${w.a})`,a.shadowColor="rgba(120,150,190,0.35)",a.shadowBlur=w.r*1.5,a.arc((At%i+i)%i,w.y,w.r,0,Math.PI*2),a.fill()}}function vt(j){if(m=0,document.body.classList.contains("is-flat")){e.hidden=!0;return}if(!h||document.hidden||Rt.matches)return;let w=g?Math.min(.05,(j-g)/1e3):0;g=j,T(w),m=requestAnimationFrame(vt)}let R=()=>{!m&&h&&!document.hidden&&!Rt.matches&&(g=0,m=requestAnimationFrame(vt))};new ResizeObserver(_).observe(B),new IntersectionObserver(([j])=>{h=j.isIntersecting,R()}).observe(B),document.addEventListener("visibilitychange",R),Rt.addEventListener("change",()=>{T(0),R()}),_(),R()})();var $,rt=!1,Ot="paris3d-loading",O=(()=>{try{let t=window.localStorage;return t.setItem("t","1"),t.removeItem("t"),t}catch{return null}})(),Qt=O&&O.getItem(Ot)==="1",Pe="paris-map-mode",je=matchMedia("(pointer: coarse)").matches&&Math.min(innerWidth,innerHeight)<700,ke=new URLSearchParams(location.search),Ue=ke.has("flat")?"2d":ke.has("3d")?"3d":O&&O.getItem(Pe)||(je?"2d":"3d");try{if(Ue==="2d"||Qt)throw new Error("no webgl");let{createScene:t,supportsWebGL:e}=await import("./js/scene-GBARXYQ5.js");if(!e())throw new Error("no webgl");O&&O.setItem(Ot,"1"),$=t(B,{places:U,extras:ot,onPick:a=>nt(a),onUserMove:()=>{dt=!0,I(),Ft(!0)},reduced:()=>Rt.matches})}catch(t){t.message!=="no webgl"&&console.error(t),rt=!0,$=sa(B,{onUserMove:()=>{dt=!0,I(),Ft(!0)}}),document.body.classList.add("is-flat")}if(je||Qt){let t=document.createElement("button");t.type="button",t.className="mode-switch",t.textContent=rt?"3D\uB85C \uBCF4\uAE30":"\uD3C9\uBA74 \uC9C0\uB3C4",rt&&Qt&&(t.title="\uC9C0\uB09C\uBC88 3D \uC9C0\uB3C4\uAC00 \uBA48\uCDB0\uC11C \uD3C9\uBA74\uC73C\uB85C \uC5F4\uC5C8\uC5B4\uC694"),t.addEventListener("click",()=>{O&&(O.setItem(Pe,rt?"3d":"2d"),O.removeItem(Ot));let e=new URL(location.href),a=e.searchParams.has("flat")||e.searchParams.has("3d");e.searchParams.delete("flat"),e.searchParams.delete("3d"),O||e.searchParams.set(rt?"3d":"flat",""),O&&!a?location.reload():location.replace(e.toString())}),b(".hud-tools").prepend(t)}if(O&&!rt){let t=()=>O.removeItem(Ot);setTimeout(t,8e3),addEventListener("pagehide",t)}function Vt(t){if(t===r.place)return 0;let e=at(t);return e?e.day===r.day?1:2:3}var Me=[...te.keys()],Et=document.createElement("div");Et.className="legs";Et.setAttribute("aria-hidden","true");zt.before(Et);function ne(t){if(t.mode==="metro"){let a=t.text.match(/(\d+)호선/);return`<span class="ratp" aria-hidden="true">M</span>${a?`<span class="mline" data-line="${a[1]}" aria-hidden="true">${a[1]}</span>${a[1]}\uD638\uC120`:"\uBA54\uD2B8\uB85C"}`}let e=t.text.match(/도보 (?:약 )?([\d~]+분)/);return`${D.walk}${e?e[1]:"\uB3C4\uBCF4"}`}function Se(t){if(t.mode==="metro"){let a=t.text.match(/\d+호선/);return a?`\uBA54\uD2B8\uB85C ${a[0]}`:"\uBA54\uD2B8\uB85C"}let e=t.text.match(/도보 (?:약 )?([\d~]+분)/);return e?`\uB3C4\uBCF4 ${e[1]}`:"\uB3C4\uBCF4"}var _e=null;function Ze(){if(!$.legPoints)return;_e!==r.day&&(_e=r.day,Et.innerHTML=U.filter(n=>n.day===r.day&&n.leg).sort((n,s)=>n.order-s.order).map(n=>`<span class="leg-chip" data-id="${n.id}" data-mode="${n.leg.mode}" data-day="${n.day}">${ne(n.leg)}</span>`).join(""));let t=B.clientWidth,e=B.clientHeight,a=$.zoom()>1.15,i=U.filter(n=>n.day===r.day).map(n=>{let[s,c]=$.project(n.id);return[s,c-20]});for(let{from:n,x:s,y:c}of $.legPoints()){let m=Et.querySelector(`[data-id="${n}"]`);if(!m)continue;let g=i.some(([v,_])=>Math.abs(v-s)<64&&Math.abs(_-c)<30),h=!a||g||s<0||c<0||s>t||c>e;h||i.push([s,c]),m.classList.toggle("is-off",h),m.style.transform=`translate3d(${Math.round(s)}px, ${Math.round(c)}px, 0) translate(-50%, -50%)`}}function Yt(){Ze();let t=B.clientWidth,e=B.clientHeight,a=[],i=[];Me.sort((n,s)=>Vt(n)-Vt(s));for(let n of Me){let s=te.get(n),c=ct(n),[m,g]=$.project(n),h=m<-20||g<-20||m>t+20||g>e+20,v=c&&!r.cats[c.cat]&&n!==r.place,_=Vt(n),T=_===3?16:30,vt=_===3&&a.some(([j,w])=>Math.abs(j-m)<T&&Math.abs(w-g)<T),R=h||v||vt;s.classList.toggle("is-off",R),R||a.push([m,g]),s.style.transform=`translate3d(${Math.round(m-22)}px, ${Math.round(g-(c?22:38))}px, 0)`,_<=1&&!R?i.push({el:s,x:m,y:g,w:s._lw||(s._lw=Ve(s))}):s.classList.remove("is-labeled")}Qe(i)}function Ve(t){let e=t.querySelector(".pin-name");if(!e)return 0;let a=e.style.display;e.style.display="block";let i=e.offsetWidth;return e.style.display=a,i}function Qe(t){let e=[],a=!$.zoom||$.zoom()>1.2,i=B.clientWidth;for(let{el:n,x:s,y:c,w:m}of t){let g=s+22+m>i-8;n.classList.toggle("is-flip",g);let h=g?[s-18-m,c-34,s-14,c-8]:[s+14,c-34,s+18+m,c-8],v=e.some(T=>h[0]<T[2]&&h[2]>T[0]&&h[1]<T[3]&&h[3]>T[1]),_=(a||n.classList.contains("is-active"))&&!v;n.classList.toggle("is-labeled",_),_&&e.push(h),e.push([s-15,c-38,s+15,c])}}$.onRender(Yt);window.addEventListener("resize",()=>requestAnimationFrame(Yt));var ta=b("#hud"),S=b("#card");Y.matches&&S.classList.add("is-folded");var Z=b("#dock"),P=b("#drawer"),Wt=b("#scrim"),X=b("#tl-track"),Dt=b("#tl-rail"),xe=b("#tl-head");new ResizeObserver(()=>b("#app").style.setProperty("--dock-h",Z.offsetHeight+"px")).observe(Z);b("#btn-home").addEventListener("click",()=>Ie());b("#btn-in").addEventListener("click",()=>$.zoomBy(1.4));b("#btn-out").addEventListener("click",()=>$.zoomBy(1/1.4));b("#btn-plan").addEventListener("click",()=>ft("plan"));function pt(){let t=B.getBoundingClientRect(),e=Math.max(0,ta.getBoundingClientRect().bottom-t.top),a=Math.max(0,t.bottom-Z.getBoundingClientRect().top),i=0,n=0;return Y.matches?a=Math.max(a,t.bottom-S.getBoundingClientRect().top):(i=(S.getBoundingClientRect().right-t.left)*.8,P.hidden||(n=t.right-P.getBoundingClientRect().left)),[Math.round((i-n)/2),Math.round((a-e)/2)]}function Be(t,e="photo"){let a=we[t.id];return a?`<figure class="${e}">
+    <img src="img/${p(a.file)}" alt="${e==="photo"?`${p(t.name)} \uC2E4\uC81C \uBAA8\uC2B5`:""}" loading="lazy" decoding="async">
+    ${e==="photo"?`<figcaption>\uC0AC\uC9C4 ${p(a.artist)}, ${p(a.license)}, <a href="${p(a.page)}" target="_blank" rel="noopener">\uC704\uD0A4\uBBF8\uB514\uC5B4 \uACF5\uC6A9</a></figcaption>`:""}
+  </figure>`:""}function ea(t){return`<span class="leg" data-mode="${t.mode}">${D[t.mode]}<span><strong>${t.mode==="metro"?"\uB300\uC911\uAD50\uD1B5":"\uB3C4\uBCF4"}</strong> ${p(t.text)}</span></span>`}function aa(t){return ot.filter(e=>e.nearDay===t).sort((e,a)=>e.nearM-a.nearM)}function Le(t){return`<ul class="facts">${t.map(e=>`<li class="fact" data-status="${e.status}">
+    <span class="fact-tag">${e.status==="verified"?"\uACF5\uC2DD \uD655\uC778":"\uBBF8\uD655\uC778"}</span>${p(e.text)}
+    ${e.src?`<span class="fact-src">\uCD9C\uCC98 <a href="${p(e.src)}" target="_blank" rel="noopener">${p(e.srcName)}</a>, ${ge} \uD655\uC778</span>`:""}
+  </li>`).join("")}</ul>`}var Ee="";function ie(){let t=K(r.day),e=et(r.day),a,i;if(r.mode==="extra"){let s=ct(r.place);a="x"+s.id,i=`<div class="card-in" data-cat="${s.cat}">
+      <p class="card-k"><span class="cat-ico" aria-hidden="true">${D[s.cat]}</span>\uCD94\uCC9C ${kt[s.cat]} \xB7 \uC77C\uC815 \uBC16</p>
+      <h2 class="card-t">${p(s.name)}</h2><p class="card-fr">${p(s.fr)}</p>
+      <p class="card-d">${p(s.line)}</p>
+      <p class="card-meta">${et(s.nearDay).n}\uC77C\uCC28 ${p(s.near.name)}\uC5D0\uC11C \uC9C1\uC120\uC73C\uB85C \uC57D ${s.nearM}m</p>
+      <div class="card-acts">
+        <button class="cta" type="button" data-go="${s.near.id}">${p(s.near.name)} \uBCF4\uAE30</button>
+        <a class="ghost" href="${p(s.map)}" target="_blank" rel="noopener">${D.ext}\uC9C0\uB3C4 \uC571<span class="sr-only"> (\uC0C8 \uCC3D, Google \uC9C0\uB3C4)</span></a>
+      </div></div>`}else if(r.mode==="time"){let{seg:s}=ht(t,r.clock),c=t.stops[s.i];if(s.kind==="leg"){let m=t.stops[s.i+1];a="l"+c.id,i=`<div class="card-in is-moving" data-day="${e.id}">
+        <p class="card-k">${c.leg.mode==="metro"?'<span class="ratp" aria-hidden="true">M</span>':D.walk}\uC774\uB3D9 \uC911 \xB7 ${p(Se(c.leg))}</p>
+        <h2 class="card-t card-route"><span>${p(c.name)}</span><span class="arrow" aria-hidden="true">\u2192</span><span>${p(m.name)}</span></h2>
+        <p class="card-d">${p(c.leg.text)}</p>
+        <p class="card-meta">${p(m.time)} \uB3C4\uCC29 \uC608\uC815 \xB7 ${m.order}\uBC88\uC9F8 \uC7A5\uC18C</p>
+        <div class="card-acts"><button class="cta" type="button" data-stop="${s.i+1}">${p(m.name)} \uBC14\uB85C \uBCF4\uAE30</button></div></div>`}else{let m=t.stops[s.i+1];a="s"+c.id,i=`<div class="card-in has-thumb" data-day="${e.id}">
+        ${Be(c,"thumb")}
+        <div class="card-head">
+          <p class="card-k"><span class="num" aria-hidden="true">${c.order}</span>${e.n}\uC77C\uCC28 \xB7 ${p(c.time)}</p>
+          <h2 class="card-t">${p(c.name)}</h2><p class="card-fr">${p(c.fr)}</p>
+        </div>
+        <p class="card-d">${p(c.intro)}</p>
+        <p class="card-meta">\uBA38\uBB34\uB294 \uC2DC\uAC04 ${p(c.stay)}</p>
+        ${m&&c.leg?`<p class="card-next"><span class="leg-chip is-static" data-mode="${c.leg.mode}">${ne(c.leg)}</span><span>\uB2E4\uC74C, ${p(m.name)}</span></p>`:'<p class="card-next is-end">\uC774\uB0A0 \uB9C8\uC9C0\uB9C9 \uC7A5\uC18C\uC608\uC694</p>'}
+        <div class="card-acts">
+          <button class="cta" type="button" data-more="${c.id}">\uC790\uC138\uD788 \uBCF4\uAE30</button>
+          <a class="ghost" href="${p(c.map)}" target="_blank" rel="noopener">${D.ext}\uC9C0\uB3C4 \uC571<span class="sr-only"> (\uC0C8 \uCC3D, Google \uC9C0\uB3C4)</span></a>
+          <span class="card-nav">
+            <button class="nav-b" type="button" data-stop="${s.i-1}" aria-label="\uC774\uC804 \uC7A5\uC18C" ${s.i?"":"disabled"}>${D.prev}</button>
+            <button class="nav-b" type="button" data-stop="${s.i+1}" aria-label="\uB2E4\uC74C \uC7A5\uC18C" ${m?"":"disabled"}>${D.next}</button>
+          </span>
+        </div></div>`}}else a="d"+e.id,i=`<div class="card-in is-day" data-day="${e.id}">
+      <p class="card-k"><span class="day-dot" aria-hidden="true"></span>${e.n}\uC77C\uCC28 \xB7 ${p(e.date)} ${e.weekday}\uC694\uC77C</p>
+      <h2 class="card-t">${p(e.title)}</h2>
+      <p class="card-d">${p(e.summary)}</p>
+      <p class="card-meta">\uC7A5\uC18C ${t.stops.length}\uACF3 \xB7 ${xt(t.start)}\u2013${xt(t.end)}</p>
+      <div class="card-acts">
+        <button class="cta" type="button" data-act="play">${D.play}\uD558\uB8E8 \uB530\uB77C\uAC00\uAE30</button>
+        <button class="ghost" type="button" data-act="plan">${D.list}\uC77C\uC815\uD45C</button>
+      </div></div>`;if(a===Ee)return;Ee=a;let n=S.contains(document.activeElement);S.innerHTML=i+'<button class="card-fold" type="button" aria-label="\uCE74\uB4DC \uC811\uAE30" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>',Te(),S.dataset.day=r.day,S.classList.remove("is-in"),S.offsetWidth,S.classList.add("is-in"),n&&(S.querySelector(".cta")||S).focus({preventScroll:!0})}function Te(){let t=S.querySelector(".card-fold");if(!t)return;let e=S.classList.contains("is-folded");t.setAttribute("aria-expanded",String(!e)),t.setAttribute("aria-label",e?"\uCE74\uB4DC \uD3BC\uCE58\uAE30":"\uCE74\uB4DC \uC811\uAE30")}function Ft(t){!Y.matches||S.classList.contains("is-folded")===t||(S.classList.toggle("is-folded",t),Te())}S.addEventListener("click",t=>{if(t.target.closest(".card-fold")){Ft(!S.classList.contains("is-folded"));return}if(S.classList.contains("is-folded")&&!t.target.closest("a")){Ft(!1);return}let e=t.target.closest("button");e&&(e.dataset.act==="play"?He():e.dataset.act==="plan"?ft("plan"):e.dataset.more?ft("place",e.dataset.more):e.dataset.stop!=null?(I(),Ct(+e.dataset.stop)):e.dataset.go&&nt(e.dataset.go))});var Ce=null;function Nt(){let t=K(r.day),e=t.end-t.start,a=h=>`${((h-t.start)/e*100).toFixed(3)}%`,i=(h,v)=>`${((v-h)/e*100).toFixed(3)}%`;if(Ce!==r.day){Ce=r.day,Z.dataset.day=r.day;let h=[];for(let v=Math.ceil(t.start/60);v*60<=t.end;v++)h.push(`<span class="${v%2?"is-odd":""}" style="left:${a(v*60)}">${v}\uC2DC</span>`);b("#tl-ticks").innerHTML=h.join(""),Dt.innerHTML=t.segs.map(v=>{let _=t.stops[v.i],T=v.kind==="leg"?_.leg?_.leg.mode:"walk":"stay";return`<span class="seg" data-kind="${T}" style="left:${a(v.t0)};width:${i(v.t0,v.t1)}">${T==="metro"?'<i class="ratp">M</i>':""}</span>`}).join("")+t.stops.map((v,_)=>`<span class="node" data-i="${_}" style="left:${a(lt(v.time))}">${v.order}</span>`).join(""),X.setAttribute("aria-valuemin",String(t.start)),X.setAttribute("aria-valuemax",String(Math.round(t.end)))}let n=r.mode==="time",s=n?r.clock:t.start;xe.style.left=a(s);let c=(s-t.start)/e;xe.dataset.edge=c>.94?"end":c<.06?"start":"",b("#tl-clock").textContent=xt(s);let{seg:m}=ht(t,s);for(let h of Dt.querySelectorAll(".node")){let v=+h.dataset.i;h.classList.toggle("is-past",n&&(v<m.i||v===m.i&&m.kind==="leg")),h.classList.toggle("is-now",n&&v===m.i&&m.kind==="stop")}Dt.style.setProperty("--done",n?a(s):"0%"),Z.classList.toggle("is-live",n),X.setAttribute("aria-valuenow",String(Math.round(s)));let g=t.stops[m.i];X.setAttribute("aria-valuetext",m.kind==="leg"?`${xt(s)}, ${g.name}\uC5D0\uC11C ${t.stops[m.i+1].name}(\uC73C)\uB85C ${g.leg&&g.leg.mode==="metro"?"\uB300\uC911\uAD50\uD1B5":"\uB3C4\uBCF4"} \uC774\uB3D9 \uC911`:`${xt(s)}, ${g.order}\uBC88\uC9F8 ${g.name}`)}function st(t,{snap:e=!1}={}){let a=K(r.day);r.mode==="extra"&&$.select&&$.select(null),r.mode="time",r.clock=Math.max(a.start,Math.min(a.end,t));let{seg:i,f:n}=ht(a,r.clock);r.place=i.kind==="stop"?a.stops[i.i].id:null,dt=!1,$.follow&&$.follow(i.kind,i.i,i.kind==="leg"?Je(n):0,{offsetPx:pt(),snap:e}),Nt(),ie(),ce()}function Ct(t){let e=K(r.day),a=Math.max(0,Math.min(e.stops.length-1,t));st(lt(e.stops[a].time))}function Re(t){let e=K(r.day),a=Dt.getBoundingClientRect(),i=Math.max(0,Math.min(1,(t-a.left)/a.width)),n=e.start+i*(e.end-e.start);for(let s of e.stops){let c=a.left+(lt(s.time)-e.start)/(e.end-e.start)*a.width;Math.abs(c-t)<10&&(n=lt(s.time))}return n}var Ht=null;X.addEventListener("pointerdown",t=>{t.button||(I(),Ht=t.pointerId,X.setPointerCapture(t.pointerId),Z.classList.add("is-scrubbing"),st(Re(t.clientX)))});X.addEventListener("pointermove",t=>{Ht===t.pointerId&&st(Re(t.clientX))});var De=t=>{Ht===t.pointerId&&(Ht=null,Z.classList.remove("is-scrubbing"))};X.addEventListener("pointerup",De);X.addEventListener("pointercancel",De);X.addEventListener("keydown",t=>{let e=K(r.day),a=r.mode==="time",i=a?r.clock:e.start,{seg:n}=ht(e,i),s=null;if((t.key==="ArrowRight"||t.key==="ArrowUp")&&(s=i+(t.shiftKey?30:5)),(t.key==="ArrowLeft"||t.key==="ArrowDown")&&(s=i-(t.shiftKey?30:5)),t.key==="PageDown"){t.preventDefault(),I(),Ct(a?n.i+1:0);return}if(t.key==="PageUp"){t.preventDefault(),I(),Ct(n.kind==="leg"||i>lt(e.stops[n.i].time)?n.i:n.i-1);return}if(t.key==="Home"&&(s=e.start),t.key==="End"&&(s=e.end),t.key===" "||t.key==="Enter"){t.preventDefault(),re();return}s!=null&&(t.preventDefault(),I(),st(s))});var oe=b("#tl-play");function Fe(t){if(!F.on)return;let e=F.last?Math.min(.1,(t-F.last)/1e3):0;F.last=t;let a=K(r.day),{seg:i}=ht(a,r.clock),n=r.clock+e*((i.t1-i.t0)/i.play);if(n>=a.end){st(a.end),I();return}st(n),F.raf=requestAnimationFrame(Fe)}function He(){let t=K(r.day);(r.mode!=="time"||r.clock>=t.end-.01)&&st(t.start),F.on=!0,F.last=0,Z.classList.add("is-playing"),oe.setAttribute("aria-label","\uC77C\uC2DC\uC815\uC9C0"),cancelAnimationFrame(F.raf),F.raf=requestAnimationFrame(Fe)}function I(){F.on&&(F.on=!1,cancelAnimationFrame(F.raf),Z.classList.remove("is-playing"),oe.setAttribute("aria-label","\uD558\uB8E8 \uC7AC\uC0DD"))}function re(){F.on?I():He()}oe.addEventListener("click",re);var _t=null;function ft(t,e){let a=b("#drawer-main");if(P.dataset.kind=t,t==="place"){let n=at(e),s=et(n.day),c=Lt(n.day),m=c.indexOf(n),g=c[m-1],h=c[m+1];P.dataset.day=n.day,b("#drawer-k").textContent=`${s.n}\uC77C\uCC28 ${s.short} \xB7 ${n.order}\uBC88\uC9F8 \xB7 ${n.time}`,b("#drawer-title").textContent=n.name,a.innerHTML=`
+      <p class="drawer-fr">${p(n.fr)}</p>
+      ${Be(n)}
+      <p class="detail-intro">${p(n.intro)}</p>
+      <section class="detail-section"><h3>\uCD94\uCC9C \uACBD\uD5D8</h3><ul>${n.exp.map(v=>`<li>${p(v)}</li>`).join("")}</ul></section>
+      <section class="detail-section"><h3>\uAD8C\uC7A5 \uCCB4\uB958 \uC2DC\uAC04</h3><p class="stay">${p(n.stay)}<small>\uCD94\uCC9C\uAC12</small></p></section>
+      <section class="detail-section"><h3>\uC774\uB3D9 \uCC38\uACE0</h3><p>${p(n.move)}</p>${n.leg?`<p class="leg-line">\uB2E4\uC74C \uC7A5\uC18C\uAE4C\uC9C0 ${ea(n.leg)}</p>`:""}</section>
+      <section class="detail-section"><h3>\uC6B4\uC601\uC2DC\uAC04\xB7\uC694\uAE08</h3>${Le(n.info)}</section>
+      <div class="actions">
+        <a class="btn map" href="${p(n.map)}" target="_blank" rel="noopener">${D.map}\uC9C0\uB3C4\uC5D0\uC11C \uBCF4\uAE30<span class="sr-only"> (\uC0C8 \uCC3D, Google \uC9C0\uB3C4)</span></a>
+      </div>
+      <div class="actions pager">
+        <button class="btn" type="button" data-more="${g?g.id:""}" ${g?"":"disabled"}>${D.prev}${g?p(g.name):"\uC774\uC804 \uC7A5\uC18C \uC5C6\uC74C"}</button>
+        <button class="btn" type="button" data-more="${h?h.id:""}" ${h?"":"disabled"}>${h?p(h.name):"\uB2E4\uC74C \uC7A5\uC18C \uC5C6\uC74C"}${D.next}</button>
+      </div>`}else{let n=et(r.day);P.dataset.day=n.id,b("#drawer-k").textContent=`${n.n}\uC77C\uCC28 \xB7 ${n.date} ${n.weekday}\uC694\uC77C`,b("#drawer-title").textContent=n.title,a.innerHTML=`
+      <p class="detail-intro">${p(n.summary)}</p>
+      <section class="detail-section"><h3>\uC774\uB0A0 \uC21C\uC11C</h3>
+        <ol class="stops">${Lt(n.id).map(s=>`<li class="stop" data-day="${s.day}" data-next="${s.leg?s.leg.mode:""}">
+          <button class="stop-btn" type="button" data-go="${s.id}"><span class="stop-n" aria-hidden="true">${s.order}</span><span class="stop-text"><small>${p(s.time)} \xB7 ${p(s.stay)}</small>${p(s.name)}</span></button>
+          ${s.leg?`<p class="stop-leg"><span class="leg-chip is-static" data-mode="${s.leg.mode}">${ne(s.leg)}</span><span class="sr-only">${p(Se(s.leg))}</span></p>`:""}</li>`).join("")}</ol>
+      </section>
+      <section class="detail-section"><h3>\uCD9C\uBC1C</h3><p>${p(n.start)}</p></section>
+      <section class="detail-section"><h3>\uC2DD\uC0AC</h3><p>${p(n.meals)}</p></section>
+      <section class="detail-section"><h3>\uC774\uB0A0 \uB3D9\uC120 \uADFC\uCC98 \uCD94\uCC9C \uC7A5\uC18C</h3>
+        <ul class="near-list">${aa(n.id).map(s=>`<li><button class="near" type="button" data-go="${s.id}" data-cat="${s.cat}">${D[s.cat]}<span>${p(s.name)}<small>${kt[s.cat]}, ${p(s.near.name)}\uC5D0\uC11C \uC57D ${s.nearM}m</small></span></button></li>`).join("")}</ul>
+      </section>
+      <section class="detail-section"><h3>\uAD50\uD1B5\uAD8C</h3>${Le(ve)}</section>`}let i=P.hidden;i&&(_t=document.activeElement),P.hidden=!1,Wt.hidden=!Y.matches,document.body.classList.add("has-drawer"),b("#drawer-body").scrollTop=0,b("#drawer-title").focus({preventScroll:!0}),i&&!Y.matches&&requestAnimationFrame(()=>le(!0))}function gt(){P.hidden||(P.hidden=!0,Wt.hidden=!0,document.body.classList.remove("has-drawer"),_t&&_t.isConnected&&_t.focus({preventScroll:!0}),_t=null,Y.matches||requestAnimationFrame(()=>le(!0)))}b("#drawer-x").addEventListener("click",gt);Wt.addEventListener("click",gt);b("#drawer-body").addEventListener("click",t=>{let e=t.target.closest("[data-more]");if(e&&e.dataset.more){nt(e.dataset.more),ft("place",e.dataset.more);return}let a=t.target.closest("[data-go]");a&&a.dataset.go&&(Y.matches&&gt(),nt(a.dataset.go))});{let t=b("#drawer-head"),e=null;t.addEventListener("pointerdown",i=>{!Y.matches||i.target.closest("button")||(e={y:i.clientY},t.setPointerCapture(i.pointerId),P.classList.add("is-dragging"))}),t.addEventListener("pointermove",i=>{e&&(P.style.transform=`translateY(${Math.max(0,i.clientY-e.y)}px)`)});let a=i=>{if(!e)return;let n=i.clientY-e.y;e=null,P.classList.remove("is-dragging"),P.style.transform="",n>90&&gt()};t.addEventListener("pointerup",a),t.addEventListener("pointercancel",a)}function ce(){for(let e of It.querySelectorAll(".day-tab")){let a=e.dataset.day===r.day;e.setAttribute("aria-selected",String(a)),e.tabIndex=a?0:-1}for(let[e,a]of te){let i=at(e);a.classList.toggle("is-other",!!i&&i.day!==r.day),a.classList.toggle("is-active",e===r.place),e===r.place?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")}Yt();let t=r.place?`#${r.place}`:`#${r.day}`;location.hash!==t&&history.replaceState(null,"",t)}function yt(t,{fly:e=!0}={}){et(t)&&(I(),r.mode==="extra"&&$.select&&$.select(null),r.day=t,r.place=null,r.mode="day",$.setDay(t),$.hideTraveler&&$.hideTraveler(),Nt(),ie(),ce(),!P.hidden&&P.dataset.kind==="plan"&&ft("plan"),e&&(dt=!1,$.fitDay(t,{offsetPx:pt()})))}function nt(t){let e=at(t),a=ct(t);if(!(!e&&!a)){if(I(),e){e.day!==r.day&&yt(e.day,{fly:!1}),Ct(K(e.day).stops.indexOf(e)),!P.hidden&&P.dataset.kind==="place"&&ft("place",e.id);return}r.cats[a.cat]||(r.cats[a.cat]=!0,ee.querySelector(`[data-cat="${a.cat}"]`).setAttribute("aria-pressed","true")),$.hideTraveler&&$.hideTraveler(),r.mode="extra",r.place=t,ie(),Nt(),ce(),dt=!1,$.select(t,{offsetPx:pt()})}}function Ie(){I(),dt=!1,$.overview({offsetPx:pt()})}function le(t){dt&&!t||F.on||(r.mode==="time"?st(r.clock):r.mode==="extra"?$.select(r.place,{offsetPx:pt()}):$.fitDay(r.day,{offsetPx:pt()}))}{let t=0,e=B.clientWidth+"x"+B.clientHeight;new ResizeObserver(()=>{let a=B.clientWidth+"x"+B.clientHeight;a!==e&&(e=a,clearTimeout(t),t=setTimeout(()=>le(),180))}).observe(B)}Y.addEventListener("change",()=>{P.hidden||(Wt.hidden=!Y.matches)});document.addEventListener("keydown",t=>{if(t.defaultPrevented||t.altKey||t.ctrlKey||t.metaKey)return;let e=t.target instanceof Element?t.target:document.body;if(t.key==="Escape"){if(!qt.hidden){se(!1),ae.focus();return}if(!P.hidden){gt();return}if(F.on){I();return}Ie();return}if(!e.closest('input, textarea, select, [contenteditable], button, a, [role="slider"], [role="tab"]')){if(t.key===" "){t.preventDefault(),re();return}if(t.key==="ArrowRight"||t.key==="ArrowLeft"){let a=K(r.day),i=r.mode==="time"?ht(a,r.clock).seg.i:-1;I(),Ct(t.key==="ArrowRight"?i+1:Math.max(0,i-1)),t.preventDefault()}["1","2","3"].includes(t.key)&&yt(N[+t.key-1].id)}});var Mt=location.hash.slice(1);$.setDay(r.day);at(Mt)||ct(Mt)?(Nt(),nt(Mt)):(yt(et(Mt)?Mt:"d1",{fly:!1}),$.fitDay(r.day,{offsetPx:pt()}));document.body.dataset.ready=rt?"flat":"3d";$.intro&&(B.classList.add("is-intro"),$.intro(()=>B.classList.remove("is-intro")));window.addEventListener("hashchange",()=>{let t=location.hash.slice(1);(at(t)||ct(t))&&t!==r.place?nt(t):et(t)&&(t!==r.day||r.place)&&yt(t)});function sa(t,{onUserMove:e}={}){let a=be,i=a.maxX-a.minX,n=a.maxZ-a.minZ,s=20,c=document.createElement("div");c.className="flat-map",c.setAttribute("aria-hidden","true");let m=document.createElement("canvas");m.className="flat-img";let g=m.getContext("2d",{alpha:!1}),h=512,v=[512,1024,2048,4096],_=new Map,T=(o,l,d)=>{let u=o+"/"+l+"_"+d,y=_.get(u);return y||(y=new Image,y.decoding="async",y.ok=!1,y.onload=()=>{y.ok=!0,pe()},y.src=`img/tiles/${o}/${l}_${d}.jpg`,_.set(u,y)),y},R=document.createElementNS("http://www.w3.org/2000/svg","svg");R.setAttribute("class","flat-svg"),R.setAttribute("preserveAspectRatio","none"),R.innerHTML='<g id="flat-route"></g><circle id="flat-me" r="0.32" vector-effect="non-scaling-stroke" style="display:none"/>',c.append(m,R),t.prepend(c);let j=R.querySelector("#flat-route"),w=R.querySelector("#flat-me"),At=[],de=()=>At.forEach(o=>o()),M=1,E=0,C=0,Pt=0,bt=[],V=()=>[c.clientWidth||1,c.clientHeight||1],jt=()=>{let[o,l]=V();return Math.max(o/(i*s),l/(n*s))},Gt=()=>{let[o,l]=V();return Math.min(o/(i*s),l/(n*s))*.96},St=o=>Math.max(Gt(),Math.min(3,o)),mt=()=>{let[o,l]=V(),d=i*s*M,u=n*s*M;E=d<=o?(o-d)/2:Math.min(0,Math.max(o-d,E)),C=u<=l?(l-u)/2:Math.min(0,Math.max(l-u,C)),R.setAttribute("viewBox",`${a.minX-E/(s*M)} ${a.minZ-C/(s*M)} ${o/(s*M)} ${l/(s*M)}`),pe(),de()},Xt=0;function pe(){Xt||(Xt=requestAnimationFrame(()=>{Xt=0;let[o,l]=V(),d=Math.min(devicePixelRatio||1,2);(m.width!==Math.round(o*d)||m.height!==Math.round(l*d))&&(m.width=Math.round(o*d),m.height=Math.round(l*d)),g.setTransform(d,0,0,d,0,0),g.fillStyle="#b9c7d6",g.fillRect(0,0,o,l);let u=i*s*M,y=n*s*M,f=v.findIndex(x=>x>=u*d);f<0&&(f=v.length-1);let k=(x,q,Q,wt)=>{let fe=v[x],ia=Math.round(fe*n/i),tt=u/fe,he=T(x,q,Q);if(he.ok)return g.drawImage(he,E+q*h*tt,C+Q*h*tt,h*tt+.5,h*tt+.5),!0;if(wt&&x>0){let oa=u/v[x-1],Oe=Math.floor(q/2),Ye=Math.floor(Q/2),Jt=_.get(x-1+"/"+Oe+"_"+Ye);if(Jt&&Jt.ok){let We=q%2*256,Ne=Q%2*256;g.drawImage(Jt,We,Ne,256,256,E+q*h*tt,C+Q*h*tt,h*tt+.5,h*tt+.5)}}return!1};T(0,0,0);let L=v[f],z=Math.round(L*n/i),H=u/L,W=Math.max(0,Math.floor(-E/(h*H))),G=Math.min(Math.ceil(L/h)-1,Math.floor((o-E)/(h*H))),A=Math.max(0,Math.floor(-C/(h*H))),ut=Math.min(Math.ceil(z/h)-1,Math.floor((l-C)/(h*H)));g.save(),g.beginPath(),g.rect(E,C,u,y),g.clip();let it=_.get("0/0_0");it&&it.ok&&g.drawImage(it,E,C,u,u);for(let x=A;x<=ut;x++)for(let q=W;q<=G;q++)k(f,q,x,!0);if(g.restore(),_.size>120){for(let[x,q]of _)if(!x.startsWith(f+"/")&&!x.startsWith("0/")&&(q.src="",_.delete(x)),_.size<=80)break}}))}let Kt=(o,l)=>[E+(o-a.minX)*s*M,C+(l-a.minZ)*s*M];function Bt(o,l,d,u,y){let[f,k]=V(),L=u||[0,0],z=St(d),H=f/2+L[0]-(o-a.minX)*s*z,W=k/2-L[1]-(l-a.minZ)*s*z;if(cancelAnimationFrame(Pt),y||matchMedia("(prefers-reduced-motion: reduce)").matches){M=z,E=H,C=W,mt();return}let G=M,A=E,ut=C,it=performance.now(),x=q=>{let Q=Math.min(1,(q-it)/450),wt=1-Math.pow(1-Q,3);M=G+(z-G)*wt,E=A+(H-A)*wt,C=ut+(W-ut)*wt,mt(),Q<1&&(Pt=requestAnimationFrame(x))};Pt=requestAnimationFrame(x)}function ze(o,l,d,u,y){let[f,k]=V(),L=y||[0,0],z=Math.max(80,f-Math.abs(L[0])*2-40),H=Math.max(80,k-Math.abs(L[1])*2-60),W=Math.min(z/((d-o+2)*s),H/((u-l+2)*s));Bt((o+d)/2,(l+u)/2,W,y)}let $t=new Map,J=null;c.addEventListener("pointerdown",o=>{c.setPointerCapture(o.pointerId),$t.set(o.pointerId,[o.clientX,o.clientY]),J=null,cancelAnimationFrame(Pt)}),c.addEventListener("pointermove",o=>{if(!$t.has(o.pointerId))return;$t.set(o.pointerId,[o.clientX,o.clientY]);let l=c.getBoundingClientRect(),d=[...$t.values()],u=d.reduce((k,L)=>k+L[0],0)/d.length-l.left,y=d.reduce((k,L)=>k+L[1],0)/d.length-l.top,f=d.length>1?Math.hypot(d[0][0]-d[1][0],d[0][1]-d[1][1]):0;if(J&&J.n===d.length){let k=1;f&&J.dist&&(k=St(M*f/J.dist)/M),E=u-(J.cx-E)*k,C=y-(J.cy-C)*k,M*=k,mt(),e&&e()}J={n:d.length,cx:u,cy:y,dist:f}});let me=o=>{$t.delete(o.pointerId),J=null};c.addEventListener("pointerup",me),c.addEventListener("pointercancel",me),c.addEventListener("wheel",o=>{o.preventDefault();let l=c.getBoundingClientRect(),d=o.clientX-l.left,u=o.clientY-l.top,y=St(M*Math.exp(-o.deltaY*.0015))/M;E=d-(d-E)*y,C=u-(u-C)*y,M*=y,mt(),e&&e()},{passive:!1}),new ResizeObserver(()=>{(!M||M<Gt())&&(M=jt()),mt()}).observe(c);function qe(o,l){if(o.leg&&o.leg.mode==="metro"){let[u,y]=o.pos,[f,k]=l.pos,L=Math.hypot(f-u,k-y),z=(u+f)/2,H=(y+k)/2-Math.min(6,1+L*.18),W=[];for(let G=0;G<=24;G++){let A=G/24;W.push([(1-A)*(1-A)*u+2*(1-A)*A*z+A*A*f,(1-A)*(1-A)*y+2*(1-A)*A*H+A*A*k])}return W}let d=$e[`${o.id}>${l.id}`];return[o.pos,...d?d.map(u=>ye(u[0],u[1])):[],l.pos]}let ue=(o,l)=>{let d=0,u=[];for(let f=1;f<o.length;f++){let k=Math.hypot(o[f][0]-o[f-1][0],o[f][1]-o[f-1][1]);u.push(k),d+=k}let y=l*d;for(let f=0;f<u.length;f++){if(y<=u[f]||f===u.length-1){let k=u[f]?Math.min(1,y/u[f]):0;return[o[f][0]+(o[f+1][0]-o[f][0])*k,o[f][1]+(o[f+1][1]-o[f][1])*k]}y-=u[f]}return o[o.length-1]},Tt=[];return{project(o){let l=at(o)||ct(o);return Kt(l.pos[0],l.pos[1])},zoom(){return M/jt()*1.3},legPoints(){return bt.map(({from:o,pp:l})=>{let[d,u]=ue(l,.5),[y,f]=Kt(d,u);return{from:o,x:y,y:f}})},onRender(o){At.push(o),requestAnimationFrame(o)},setDay(o){Tt=Lt(o),j.dataset.day=o,w.dataset.day=o,bt=Tt.slice(0,-1).map((l,d)=>({from:l.id,mode:l.leg&&l.leg.mode==="metro"?"metro":"walk",pp:qe(l,Tt[d+1])})),j.innerHTML=bt.map(l=>`<polyline class="flat-${l.mode}-case" points="${l.pp.map(d=>d.join(",")).join(" ")}" vector-effect="non-scaling-stroke"/><polyline class="flat-${l.mode}" points="${l.pp.map(d=>d.join(",")).join(" ")}" vector-effect="non-scaling-stroke"/>`).join(""),de()},follow(o,l,d,{offsetPx:u,snap:y}={}){let f=Tt[l];if(!f)return;let k,L;o==="leg"&&bt[l]?[k,L]=ue(bt[l].pp,d):[k,L]=f.pos,w.style.display="",w.setAttribute("cx",k),w.setAttribute("cy",L);let[z,H]=Kt(k,L),[W,G]=V(),A=c.getBoundingClientRect().top,ut=(Y.matches?["#card","#dock"]:["#dock"]).map(x=>document.querySelector(x)).filter(x=>x&&x.offsetParent).map(x=>x.getBoundingClientRect().top-A),it=Math.min(G,...ut)-50;(y||z<40||z>W-40||H<90||H>it)&&Bt(k,L,Math.max(M,jt()*2),u,!y)},hideTraveler(){w.style.display="none"},select(o,{offsetPx:l}={}){let d=at(o)||ct(o);d&&Bt(d.pos[0],d.pos[1],Math.max(M,jt()*2.2),l)},fitDay(o,{offsetPx:l}={}){let d=Lt(o),u=d.map(f=>f.pos[0]),y=d.map(f=>f.pos[1]);ze(Math.min(...u),Math.min(...y),Math.max(...u),Math.max(...y),l)},overview(){Bt((a.minX+a.maxX)/2,(a.minZ+a.maxZ)/2,Gt())},zoomBy(o){let[l,d]=V(),u=St(M*o)/M;E=l/2-(l/2-E)*u,C=d/2-(d/2-C)*u,M*=u,mt()}}}var na=["arc","eiffel","louvre","nd","sc"];document.addEventListener("hairline-pick",t=>{let e=na[t.detail];e&&(Y.matches&&gt(),nt(e))});
+
+</script>
+<script>
+
+window.hairline = function (fig) {
+  var stage = document.getElementById('hl-stage');
+  if (!stage) return;
+  HL.inject(document);
+  stage.setAttribute('data-hairline', fig.name);
+  stage.setAttribute('role', 'img');
+  stage.setAttribute('aria-label', '개선문, 에펠탑, 루브르, 노트르담, 사크레쾨르를 선으로 그린 입체 그림');
+  var svg = HL.mk('svg', {viewBox: '0 0 400 320', 'aria-hidden': 'true'}, stage);
+  var read = document.createElement('span');
+  var out = document.getElementById('hl-read');
+  var show = function () { out.textContent = read.textContent === 'rest' ? '' : read.textContent; };
+  new MutationObserver(show).observe(read, {childList: true, characterData: true, subtree: true});
+  fig.mount({stage: stage, svg: svg, read: read}, fig.range[1]);
+  show();
+};
+/* hairline kernel sha256:346b48bdef2cdfafd5343eba01494255cf75f9c078e6fcd1aafc62bab62980a1 */
+/*
+ * HL: everything a figure may call. Read this index; the code under it is the
+ * package's src/core, unchanged, and a figure should not need to read it.
+ *
+ * Every figure is drawn in a 400 × 320 viewBox. World space is x/y on the
+ * ground and z up. Plates are filled with the ground colour and painted back
+ * to front, so a nearer one covers a farther one: append in that order. At
+ * the default camera, Cam(45, 0.5, S), +x runs down to the right and +y down
+ * to the left, so the corner with the largest x and y is nearest the viewer:
+ * append by ascending x + y, from the far corner (smallest x and y) to it.
+ *
+ * Camera
+ *   Cam(azDeg, k, S)                       a camera: azimuth in degrees, k = sin(elevation) (0.5 is the 2:1 view), S = scale
+ *   fit(C, points, cx, cy)                 centres the box of [x, y, z] points on (cx, cy); call it once, before proj
+ *                                          it only centres, it never scales: choose S by trying values, with the most extreme pose in points.
+ *                                          The six figures use S 1.42 to 2.12; the boxes they fit come out 230 to 310 wide and 180 to 245 tall
+ *   proj(C)                                returns P(x, y, z), which gives [sx, sy]
+ *   unproj(C, sx, sy, z)                   the world [x, y] under a screen point, on the plane at height z
+ *   facing(C)                              returns front(sample): whether a ring sample faces the camera
+ * Rounded solids
+ *   rrect(u0, v0, u1, v1, r, n)            a rounded rectangle, as a ring of samples {u, v, nu, nv}
+ *   circ(R, n)                             a circle, as a ring
+ *   rings(x0, y0, x1, y1, r, b)            [ring, inner]: a rounded footprint and its crease ring, inset by b
+ *                                          r, the corner radius, is cut to half the shorter side. b, the crease's inset in world units
+ *                                          (0.6 to 2.2 in the figures), must stay under half the shorter side or the crease turns inside out
+ *   prism(P, front, ring, inner, z0, z1)   {sil, crease}: a solid standing from z0 to z1, as two path strings
+ *   ringAt(P, ring, z)                     the ring's points, projected at height z
+ *   run(ring, keep)                        the one cyclic run of samples that pass keep
+ *   hull(points)                           the convex hull of screen points
+ *   extremes(P, ring)                      [left, right, nearest] samples: where dashed drops fall from
+ *   fillet(points, radii, n)               rounds every vertex of a closed polygon; returns the new points
+ *                                          radii is an array, one radius per vertex, each cut to half its shorter edge; a single number gives NaN.
+ *                                          n is the steps round each corner, default 4: each vertex becomes n + 1 points
+ *   ghost(P, front, ring, z0, depth)       a reflection's path {d, y0, y1}; reflect() draws it for you
+ * Paths and numbers
+ *   poly(points)                           a closed path string
+ *   open(points)                           an open polyline string
+ *   seg(a, b)                              one segment between two screen points [sx, sy], as its own subpath; project world points with P first
+ *   clamp(v, a, b)
+ *   lerp(a, b, t)
+ *   rad(deg)
+ *   r2(n)                                  two decimals
+ * The continuous clock: one spring per moving number
+ *   spring(x, opts)                        at rest on x; write .t to retarget; opts {k, c, m, eps}, default k 100, c 18, m 1
+ *   stepS(sp, dt)                          advances by dt seconds; returns whether it is still moving
+ * The discrete clock: a 700ms tween on (.32, .72, 0, 1)
+ *   tween(v, dur)                          at rest on v; dur defaults to 700 (ms)
+ *   tset(tw, to, now, delay)               retargets from where it is, after delay ms: the stagger
+ *                                          the same target again does nothing, so calling it on every pointer move is safe
+ *   tval(tw, now)                          its value at now
+ *   tdone(tw, now)                         whether it has landed
+ *   bezier(x1, y1, x2, y2)                 a CSS cubic-bezier, as a function of progress
+ *   EASE_LIFT                              the lift curve itself
+ *   reducedMotion()                        true when the reader asked for less motion; springs and tweens already land at once
+ *   setReducedMotion(on)                   the loop's business, not a figure's
+ * Drawing
+ *   mk(tag, attrs, parent)                 one svg element: the only way a figure makes a node
+ *   solid(parent)                          {g, sil, cr}: a group holding a silhouette path and a crease path
+ *   put(solid, paths)                      writes prism()'s {sil, crease} into solid()'s {sil, cr}: sil into sil, crease into cr
+ *   flatDot(parent, C, r, cls)             a dot lying on the ground plane; cls is "dot", "dot m" or "dot off"
+ *   place(el, point)                       moves a dot or a circle to [sx, sy]
+ *   reflect(svg, parent, P, front, ring, z0, depth)   a fading mirror under a solid
+ *   fade(svg, y0, y1, a0)                  a vertical fade, as a mask; returns the value for a mask attribute
+ * Life
+ *   register(stage, tick)                  joins the one frame loop; tick(dt in seconds, now in ms) returns true to ask for another frame; gives {wake, unregister}
+ *   pointer(stage, handlers)               {move(point), down(point), leave()}, points in viewBox units; returns its disposer
+ *   disposer()                             {add, on, dispose}: collects tear-down, so destroy is bag.dispose
+ * The bench's business, not a figure's
+ *   css(lightDark)
+ *   inject(root)
+ *   tour(stage, stops, onStop)             an unseen pointer that walks the stops, [x, y] in viewBox units or null to leave, and gives way to a real one; onStop(i) on each arrival; returns {stop}
+ *   LAP                                    the default stops: a diamond around the centre, then a leave
+ *
+ * Classes, on path, polygon, ellipse and line. They are the whole palette; a
+ * figure sets no colour, width or fill of its own.
+ *     (none)   filled with the ground colour, medium stroke
+ *     sil      the silhouette's stroke        hi    the bright stroke: the only highlight
+ *     lo       the dim stroke                 nf    no fill        fo   fill only, no stroke
+ *     dash     a dashed guide
+ *     dot      a bright dot                   dot m   a medium dot     dot off   a dim dot
+ */
+var HL = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // packages/hairline/src/core/kernel.ts
+  var kernel_exports = {};
+  __export(kernel_exports, {
+    Cam: () => Cam,
+    EASE_LIFT: () => EASE_LIFT,
+    LAP: () => LAP,
+    bezier: () => bezier,
+    circ: () => circ,
+    clamp: () => clamp,
+    css: () => css,
+    disposer: () => disposer,
+    extremes: () => extremes,
+    facing: () => facing,
+    fade: () => fade,
+    fillet: () => fillet,
+    fit: () => fit,
+    flatDot: () => flatDot,
+    ghost: () => ghost,
+    hull: () => hull,
+    inject: () => inject,
+    lerp: () => lerp,
+    mk: () => mk,
+    open: () => open,
+    place: () => place,
+    pointer: () => pointer,
+    poly: () => poly,
+    prism: () => prism,
+    proj: () => proj,
+    put: () => put,
+    r2: () => r2,
+    rad: () => rad,
+    reducedMotion: () => reducedMotion,
+    reflect: () => reflect,
+    register: () => register,
+    ringAt: () => ringAt,
+    rings: () => rings,
+    rrect: () => rrect,
+    run: () => run,
+    seg: () => seg,
+    setReducedMotion: () => setReducedMotion,
+    solid: () => solid,
+    spring: () => spring,
+    stepS: () => stepS,
+    tdone: () => tdone,
+    tour: () => tour,
+    tset: () => tset,
+    tval: () => tval,
+    tween: () => tween,
+    unproj: () => unproj
+  });
+
+  // packages/hairline/src/core/iso.ts
+  var clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  var lerp = (a, b, t) => a + (b - a) * t;
+  var rad = (d) => d * Math.PI / 180;
+  var r2 = (n) => Math.round(n * 100) / 100;
+  var poly = (pts) => "M" + pts.map((p) => r2(p[0]) + " " + r2(p[1])).join("L") + "Z";
+  var seg = (a, b) => `M${r2(a[0])} ${r2(a[1])}L${r2(b[0])} ${r2(b[1])}`;
+  var open = (pts) => pts.length < 2 ? "" : "M" + pts.map((p) => r2(p[0]) + " " + r2(p[1])).join("L");
+  var Cam = (azDeg, k, S) => ({ az: rad(azDeg), k, S, ox: 0, oy: 0 });
+  function proj(C) {
+    const c = Math.cos(C.az), s = Math.sin(C.az), zf = Math.sqrt(1 - C.k * C.k);
+    return (x, y, z) => {
+      const X = x * c - y * s, Y = x * s + y * c;
+      return [C.ox + C.S * X, C.oy + C.S * (Y * C.k - z * zf)];
+    };
+  }
+  function unproj(C, sx, sy, z) {
+    const c = Math.cos(C.az), s = Math.sin(C.az), zf = Math.sqrt(1 - C.k * C.k);
+    const X = (sx - C.ox) / C.S, Y = ((sy - C.oy) / C.S + z * zf) / C.k;
+    return [X * c + Y * s, -X * s + Y * c];
+  }
+  function fit(C, pts, cx, cy) {
+    C.ox = 0;
+    C.oy = 0;
+    const P = proj(C);
+    let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
+    for (const p of pts) {
+      const q = P(p[0], p[1], p[2]);
+      a = Math.min(a, q[0]);
+      b = Math.max(b, q[0]);
+      c = Math.min(c, q[1]);
+      d = Math.max(d, q[1]);
+    }
+    C.ox = cx - (a + b) / 2;
+    C.oy = cy - (c + d) / 2;
+  }
+  function rrect(u0, v0, u1, v1, r, n = 4) {
+    r = Math.max(0, Math.min(r, (u1 - u0) / 2, (v1 - v0) / 2));
+    const out = [];
+    for (const [cu, cv, a0] of [[u1 - r, v1 - r, 0], [u0 + r, v1 - r, 90], [u0 + r, v0 + r, 180], [u1 - r, v0 + r, 270]])
+      for (let k = 0; k <= n; k++) {
+        const a = rad(a0 + 90 * k / n), ca = Math.cos(a), sa = Math.sin(a);
+        out.push({ u: cu + r * ca, v: cv + r * sa, nu: ca, nv: sa });
+      }
+    return out;
+  }
+  function circ(R, n = 96) {
+    const out = [];
+    for (let k = 0; k < n; k++) {
+      const a = k / n * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      out.push({ u: R * ca, v: R * sa, nu: ca, nv: sa });
+    }
+    return out;
+  }
+  function hull(input) {
+    const pts = input.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of pts) {
+      while (lo.length > 1 && x(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop();
+      lo.push(p);
+    }
+    for (let i = pts.length - 1; i >= 0; i--) {
+      const p = pts[i];
+      while (up.length > 1 && x(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop();
+      up.push(p);
+    }
+    lo.pop();
+    up.pop();
+    return lo.concat(up);
+  }
+  var ringAt = (P, ring, z) => ring.map((q) => P(q.u, q.v, z));
+  var facing = (C) => {
+    const s = Math.sin(C.az), c = Math.cos(C.az);
+    return (q) => q.nu * s + q.nv * c >= -1e-6;
+  };
+  function run(ring, keep) {
+    const n = ring.length;
+    let s = -1;
+    for (let i = 0; i < n; i++) if (keep(ring[i]) && !keep(ring[(i + n - 1) % n])) {
+      s = i;
+      break;
+    }
+    if (s < 0) return keep(ring[0]) ? ring.slice() : [];
+    const out = [];
+    for (let k = 0; k < n && keep(ring[(s + k) % n]); k++) out.push(ring[(s + k) % n]);
+    return out;
+  }
+  function prism(P, front, ring, inner, z0, z1) {
+    return {
+      sil: poly(hull(ringAt(P, ring, z1).concat(ringAt(P, ring, z0)))),
+      crease: inner ? open(ringAt(P, run(inner, front), z1)) : ""
+    };
+  }
+  var rings = (x0, y0, x1, y1, r, b) => [
+    rrect(x0, y0, x1, y1, r),
+    rrect(x0 + b, y0 + b, x1 - b, y1 - b, Math.max(0.3, r - b))
+  ];
+  function extremes(P, ring) {
+    const pr = ring.map((q) => P(q.u, q.v, 0));
+    let a = 0, b = 0, c = 0;
+    pr.forEach((p, k) => {
+      if (p[0] < pr[a][0]) a = k;
+      if (p[0] > pr[b][0]) b = k;
+      if (p[1] > pr[c][1]) c = k;
+    });
+    return [ring[a], ring[b], ring[c]];
+  }
+  function fillet(pts, rs, n = 4) {
+    const m = pts.length, out = [];
+    for (let i = 0; i < m; i++) {
+      const a = pts[(i + m - 1) % m], p = pts[i], b = pts[(i + 1) % m];
+      const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]);
+      const t = Math.min(rs[i], la / 2, lb / 2);
+      const p1 = [p[0] + (a[0] - p[0]) / la * t, p[1] + (a[1] - p[1]) / la * t];
+      const p2 = [p[0] + (b[0] - p[0]) / lb * t, p[1] + (b[1] - p[1]) / lb * t];
+      for (let k = 0; k <= n; k++) {
+        const s = k / n, w = 1 - s;
+        out.push([w * w * p1[0] + 2 * w * s * p[0] + s * s * p2[0], w * w * p1[1] + 2 * w * s * p[1] + s * s * p2[1]]);
+      }
+    }
+    return out;
+  }
+  function ghost(P, front, ring, z0, depth) {
+    const f = run(ring, front), lowP = ringAt(P, f, z0 - depth);
+    return {
+      d: open(lowP) + [f[0], f[f.length - 1]].map((q) => seg(P(q.u, q.v, z0), P(q.u, q.v, z0 - depth))).join(""),
+      y0: Math.min(...ringAt(P, f, z0).map((p) => p[1])),
+      y1: Math.max(...lowP.map((p) => p[1])) + 2
+    };
+  }
+
+  // packages/hairline/src/core/motion.ts
+  var reduced = false;
+  var setReducedMotion = (on) => {
+    reduced = on;
+  };
+  var reducedMotion = () => reduced;
+  function spring(x, o = {}) {
+    return { x, v: 0, t: x, k: o.k ?? 100, c: o.c ?? 18, m: o.m ?? 1, eps: o.eps ?? 0.01 };
+  }
+  function stepS(sp, dt) {
+    if (reduced) {
+      sp.x = sp.t;
+      sp.v = 0;
+      return false;
+    }
+    const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
+    for (let i = 0; i < n; i++) {
+      const a = (-sp.k * (sp.x - sp.t) - sp.c * sp.v) / sp.m;
+      sp.v += a * h;
+      sp.x += sp.v * h;
+    }
+    if (Math.abs(sp.x - sp.t) < sp.eps && Math.abs(sp.v) < sp.eps * 10) {
+      sp.x = sp.t;
+      sp.v = 0;
+      return false;
+    }
+    return true;
+  }
+  function bezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = (u) => ((ax * u + bx) * u + cx) * u;
+    const Y = (u) => ((ay * u + by) * u + cy) * u;
+    const dX = (u) => (3 * ax * u + 2 * bx) * u + cx;
+    return (t) => {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      let u = t;
+      for (let i = 0; i < 8; i++) {
+        const e = X(u) - t;
+        if (Math.abs(e) < 1e-5) break;
+        const d = dX(u);
+        if (Math.abs(d) < 1e-6) break;
+        u -= e / d;
+      }
+      if (!(u >= 0 && u <= 1) || Math.abs(X(u) - t) > 1e-4) {
+        let lo = 0, hi = 1;
+        u = t;
+        for (let i = 0; i < 24; i++) {
+          if (X(u) < t) lo = u;
+          else hi = u;
+          u = (lo + hi) / 2;
+        }
+      }
+      return Y(u);
+    };
+  }
+  var EASE_LIFT = bezier(0.32, 0.72, 0, 1);
+  var tween = (v, dur = 700) => ({ from: v, to: v, t0: -1e9, dur });
+  var tval = (tw, now) => {
+    const p = clamp((now - tw.t0) / tw.dur, 0, 1);
+    return tw.from + (tw.to - tw.from) * (reduced ? 1 : EASE_LIFT(p));
+  };
+  var tset = (tw, to, now, delay) => {
+    if (tw.to === to) return;
+    tw.from = tval(tw, now);
+    tw.to = to;
+    tw.t0 = now + delay;
+  };
+  var tdone = (tw, now) => reduced || now >= tw.t0 + tw.dur;
+
+  // packages/hairline/src/core/stage.ts
+  var NS = "http://www.w3.org/2000/svg";
+  function mk(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, String(attrs[k]));
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function solid(parent) {
+    const g = mk("g", {}, parent);
+    return { g, sil: mk("path", { class: "sil" }, g), cr: mk("path", { class: "nf lo" }, g) };
+  }
+  var put = (el, s) => {
+    el.sil.setAttribute("d", s.sil);
+    el.cr.setAttribute("d", s.crease);
+  };
+  var flatDot = (parent, C, r, cls) => mk("ellipse", { rx: r2(r * C.S), ry: r2(r * C.S * C.k), class: cls }, parent);
+  var place = (el, q) => {
+    el.setAttribute("cx", String(r2(q[0])));
+    el.setAttribute("cy", String(r2(q[1])));
+  };
+  var fid = 0;
+  function fade(svg, y0, y1, a0 = 0.7) {
+    const id = "hl-fd" + ++fid, defs = mk("defs", {}, svg);
+    const lg = mk("linearGradient", { id: id + "g", gradientUnits: "userSpaceOnUse", x1: 0, y1: r2(y0), x2: 0, y2: r2(y1) }, defs);
+    mk("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": a0 }, lg);
+    mk("stop", { offset: 1, "stop-color": "#fff", "stop-opacity": 0 }, lg);
+    const m = mk("mask", { id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 400, height: 320 }, defs);
+    mk("rect", { x: 0, y: 0, width: 400, height: 320, fill: `url(#${id}g)` }, m);
+    return `url(#${id})`;
+  }
+  function reflect(svg, parent, P, front, ring, z0, depth) {
+    const r = ghost(P, front, ring, z0, depth);
+    const gh = mk("g", { class: "ghost", mask: fade(svg, r.y0, r.y1) }, parent);
+    mk("path", { d: r.d }, gh);
+  }
+  var boards = [];
+  var byStage = /* @__PURE__ */ new Map();
+  var raf = 0;
+  var last = 0;
+  var io = null;
+  var rm = null;
+  function frame() {
+    const now = performance.now();
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1e3));
+    last = now;
+    let any = false;
+    for (const b of boards.slice()) if (b.vis && b.awake) {
+      try {
+        b.awake = !!b.tick(dt, now);
+      } catch (err) {
+        b.awake = false;
+        setTimeout(() => {
+          throw err;
+        });
+      }
+      any = any || b.awake;
+    }
+    raf = any ? requestAnimationFrame(frame) : 0;
+  }
+  function wake(b) {
+    b.awake = true;
+    if (!raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  }
+  var onMotion = () => {
+    setReducedMotion(!!rm?.matches);
+    boards.forEach(wake);
+  };
+  function start() {
+    if (io) return;
+    io = new IntersectionObserver((es) => {
+      for (const e of es) {
+        const set = byStage.get(e.target);
+        if (!set) continue;
+        for (const b of set) {
+          b.vis = e.isIntersecting;
+          if (b.vis) wake(b);
+        }
+      }
+    }, { rootMargin: "80px" });
+    rm = matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(rm.matches);
+    rm.addEventListener("change", onMotion);
+  }
+  function stop() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    io?.disconnect();
+    io = null;
+    rm?.removeEventListener("change", onMotion);
+    rm = null;
+  }
+  function register(stage, tick) {
+    start();
+    const b = { stage, tick, vis: false, awake: true };
+    boards.push(b);
+    const peers = byStage.get(stage);
+    if (peers) {
+      for (const p of peers) b.vis = p.vis;
+      peers.add(b);
+      if (b.vis) wake(b);
+    } else {
+      byStage.set(stage, /* @__PURE__ */ new Set([b]));
+      io.observe(stage);
+    }
+    tick(0, performance.now());
+    let gone = false;
+    return {
+      wake: () => {
+        if (!gone) wake(b);
+      },
+      unregister: () => {
+        if (gone) return;
+        gone = true;
+        boards = boards.filter((x) => x !== b);
+        const set = byStage.get(stage);
+        if (set) {
+          set.delete(b);
+          if (!set.size) {
+            byStage.delete(stage);
+            io?.unobserve(stage);
+          }
+        }
+        if (!boards.length) stop();
+      }
+    };
+  }
+  var handlers = /* @__PURE__ */ new WeakMap();
+  var touring = /* @__PURE__ */ new WeakMap();
+  function pointer(stage, on) {
+    handlers.set(stage, on);
+    let tm = 0;
+    const pt = (e) => {
+      const r = stage.getBoundingClientRect();
+      return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 320];
+    };
+    const move = (e) => {
+      clearTimeout(tm);
+      touring.get(stage)?.hold();
+      on.move(pt(e), e);
+    };
+    const down = (e) => {
+      clearTimeout(tm);
+      touring.get(stage)?.hold();
+      if (e.pointerType !== "mouse") stage.releasePointerCapture?.(e.pointerId);
+      if (on.down) on.down(pt(e), e);
+      else on.move(pt(e), e);
+    };
+    const leave = (e) => {
+      clearTimeout(tm);
+      tm = window.setTimeout(() => {
+        on.leave(e);
+        touring.get(stage)?.release();
+      }, e.pointerType === "mouse" ? 0 : 1400);
+    };
+    stage.addEventListener("pointermove", move);
+    stage.addEventListener("pointerdown", down);
+    stage.addEventListener("pointerleave", leave);
+    return () => {
+      clearTimeout(tm);
+      if (handlers.get(stage) === on) handlers.delete(stage);
+      stage.removeEventListener("pointermove", move);
+      stage.removeEventListener("pointerdown", down);
+      stage.removeEventListener("pointerleave", leave);
+    };
+  }
+  var LAP = [[128, 150], [200, 118], [272, 150], [200, 206], null];
+  var TRAVEL = 900;
+  var DWELL = 1200;
+  var REST = 1800;
+  var RESUME = 1200;
+  var STAGGER = 450;
+  var GHOST = { pointerType: "ghost" };
+  var started = 0;
+  function entry([x, y]) {
+    const dx = x - 200, dy = y - 160;
+    if (!dx && !dy) return [200, 320];
+    const k = Math.min(dx ? (dx > 0 ? 200 : -200) / dx : Infinity, dy ? (dy > 0 ? 160 : -160) / dy : Infinity);
+    return [200 + dx * k, 160 + dy * k];
+  }
+  function tour(stage, stops, onStop) {
+    let i = 0;
+    let wait = RESUME + STAGGER * (started++ % 4);
+    let t = -1;
+    let at = null;
+    let origin = [200, 320];
+    let hand = false, keys = stage.contains(stage.ownerDocument.activeElement);
+    let gone = false;
+    const leave = () => {
+      at = null;
+      t = -1;
+      handlers.get(stage)?.leave(GHOST);
+    };
+    const tick = (dt) => {
+      if (hand || keys || !stops.length) return false;
+      if (reducedMotion()) {
+        if (at) leave();
+        return false;
+      }
+      if (wait > 0) {
+        wait -= dt * 1e3;
+        return true;
+      }
+      const stop2 = stops[i];
+      if (stop2 === null) {
+        if (at) leave();
+        onStop?.(i);
+        i = (i + 1) % stops.length;
+        wait = REST;
+        return true;
+      }
+      const h = handlers.get(stage);
+      if (!h) return true;
+      if (t < 0) {
+        origin = at ?? entry(stop2);
+        t = 0;
+      }
+      t = Math.min(TRAVEL, t + dt * 1e3);
+      const k = EASE_LIFT(t / TRAVEL);
+      at = [origin[0] + (stop2[0] - origin[0]) * k, origin[1] + (stop2[1] - origin[1]) * k];
+      h.move(at, GHOST);
+      if (t < TRAVEL) return true;
+      onStop?.(i);
+      i = (i + 1) % stops.length;
+      t = -1;
+      wait = DWELL;
+      return true;
+    };
+    const take = () => {
+      at = null;
+      t = -1;
+    };
+    const give = () => {
+      if (hand || keys) return;
+      i = 0;
+      t = -1;
+      wait = RESUME;
+      board.wake();
+    };
+    const me = {
+      hold: () => {
+        hand = true;
+        take();
+      },
+      release: () => {
+        if (!hand) return;
+        hand = false;
+        give();
+      }
+    };
+    const focusIn = () => {
+      keys = true;
+      take();
+    };
+    const focusOut = (e) => {
+      if (keys && !stage.contains(e.relatedTarget)) {
+        keys = false;
+        give();
+      }
+    };
+    stage.addEventListener("focusin", focusIn);
+    stage.addEventListener("focusout", focusOut);
+    touring.set(stage, me);
+    const board = register(stage, tick);
+    return {
+      stop: () => {
+        if (gone) return;
+        gone = true;
+        board.unregister();
+        stage.removeEventListener("focusin", focusIn);
+        stage.removeEventListener("focusout", focusOut);
+        if (touring.get(stage) === me) touring.delete(stage);
+        if (at) leave();
+      }
+    };
+  }
+  function disposer() {
+    let fns = [];
+    return {
+      add: (fn) => {
+        fns.push(fn);
+      },
+      on: (target, type, fn, opts) => {
+        const h = fn;
+        target.addEventListener(type, h, opts);
+        fns.push(() => target.removeEventListener(type, h, opts));
+      },
+      dispose: () => {
+        const run2 = fns;
+        fns = [];
+        for (let i = run2.length - 1; i >= 0; i--) run2[i]();
+      }
+    };
+  }
+
+  // packages/hairline/src/core/styles.ts
+  var LIGHT = { plate: "#ffffff", hi: "#232327", edge: "#a4a4ac", mid: "#c3c3c9", lo: "#e0e0e4" };
+  var DARK = { plate: "#08090a", hi: "#d0d6e0", edge: "#5b5d64", mid: "#3e3e44", lo: "#29292d" };
+  var KEYS = ["plate", "hi", "edge", "mid", "lo"];
+  var vars = (p) => KEYS.map((k) => `--hl-${k}:var(--hairline-${k},${p[k]});`).join("");
+  var EASE = "cubic-bezier(0.5,0,0.1,1)";
+  var SVG = ":where([data-hairline]>svg)";
+  function css(lightDark) {
+    const both = Object.fromEntries(KEYS.map((k) => [k, `light-dark(${LIGHT[k]},${DARK[k]})`]));
+    return [
+      // the box, and the palette: light unless something below says otherwise
+      `:where([data-hairline]){display:block;position:relative;aspect-ratio:5/4;touch-action:pan-y;user-select:none;-webkit-user-select:none;--hl-sw:var(--hairline-stroke,0.9);${vars(LIGHT)}}`,
+      // the page's color-scheme
+      lightDark ? `:where([data-hairline]){${vars(both)}}` : "",
+      // an ancestor that says dark
+      `:where(.dark,[data-theme="dark"]) :where([data-hairline]){${vars(DARK)}}`,
+      // the figure's own theme option
+      `:where([data-hairline][data-hairline-theme="light"]){${vars(LIGHT)}}`,
+      `:where([data-hairline][data-hairline-theme="dark"]){${vars(DARK)}}`,
+      `:where([data-hairline]:focus-visible){outline:1.5px solid var(--hl-hi);outline-offset:2px}`,
+      `${SVG}{position:absolute;inset:0;width:100%;height:100%;display:block}`,
+      // Riffle's live region: read, not seen
+      `:where([data-hairline]>[data-hairline-live]){position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`,
+      // the drawing: plates are filled with the plate colour and painted back to front
+      `${SVG} :where(path,polygon,ellipse,line){fill:var(--hl-plate);stroke:var(--hl-mid);stroke-width:var(--hl-sw);vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;transition:stroke 260ms ${EASE}}`,
+      `${SVG} :where(.nf){fill:none}`,
+      `${SVG} :where(.fo){stroke:none}`,
+      `${SVG} :where(.sil){stroke:var(--hl-edge)}`,
+      `${SVG} :where(.hi){stroke:var(--hl-hi)}`,
+      `${SVG} :where(.lo){stroke:var(--hl-lo)}`,
+      `${SVG} :where(.dash){stroke-dasharray:1 3}`,
+      `${SVG} :where(.dot){stroke:none;fill:var(--hl-hi);transition:fill 260ms ${EASE}}`,
+      `${SVG} :where(.dot.m){fill:var(--hl-edge)}`,
+      `${SVG} :where(.dot.off){fill:var(--hl-lo)}`,
+      `${SVG} :where(.ghost path){fill:none;stroke:var(--hl-mid)}`
+    ].join("");
+  }
+  var done = /* @__PURE__ */ new WeakSet();
+  function inject(root) {
+    if (done.has(root)) return;
+    done.add(root);
+    const doc = root.nodeType === 9 ? root : root.ownerDocument;
+    const win = doc.defaultView;
+    const text = css(!!win?.CSS?.supports?.("color", "light-dark(#000,#fff)"));
+    if (win && "adoptedStyleSheets" in root) {
+      try {
+        const sheet = new win.CSSStyleSheet();
+        sheet.replaceSync(text);
+        root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+        return;
+      } catch {
+      }
+    }
+    const style = doc.createElement("style");
+    style.setAttribute("data-hairline-style", "");
+    style.textContent = text;
+    (root.nodeType === 9 ? doc.head ?? doc.documentElement : root).appendChild(style);
+  }
+  return __toCommonJS(kernel_exports);
+})();
+/* /hairline kernel */
+
+/**
+ * Landmarks: five Paris landmarks stand in a row on a long stone plinth, each
+ * on its own pedestal, in the order a first visit meets them. The pointer picks
+ * one; its pedestal rises and it takes the bright stroke, while the others sink
+ * back, staggered outwards from it on the 700ms lift curve. The read-out names
+ * the landmark. The slider is the stagger, in ms.
+ */
+const {
+  Cam, clamp, facing, fit, hull, open, poly, prism, proj, ringAt, rings, rrect, run,
+  tdone, tset, tval, tween, disposer, mk, pointer, put, register, solid,
+} = HL;
+
+const SP = 34, N = 5, PL = 6, LIFT = 16, SINK = 1;
+const REST = [5, 9, 3, 7, 4];
+const NAMES = ["개선문", "에펠탑", "루브르", "노트르담", "사크레쾨르"];
+const X0 = -16, X1 = (N - 1) * SP + 16, Y0 = -16, Y1 = 16;
+
+/** A solid whose top is smaller than its foot: two rings, the silhouette is their hull, the crease the top's near run. */
+function taper(P, front, foot, top, inner, z0, z1) {
+  return {
+    sil: poly(hull(ringAt(P, foot, z0).concat(ringAt(P, top, z1)))),
+    crease: open(ringAt(P, run(inner, front), z1)),
+  };
+}
+const box = (P, front, x0, y0, x1, y1, r, b, z0, z1) => {
+  const [ring, inner] = rings(x0, y0, x1, y1, r, b);
+  return prism(P, front, ring, inner, z0, z1);
+};
+/** A square taper centred on (cx, cy), half-widths a at the foot and t at the top. */
+const sq = (P, front, cx, cy, a, t, r0, r1, z0, z1) => taper(
+  P, front,
+  rrect(cx - a, cy - a, cx + a, cy + a, r0, 4),
+  rrect(cx - t, cy - t, cx + t, cy + t, r1, 4),
+  rrect(cx - t + 0.4, cy - t + 0.4, cx + t - 0.4, cy + t - 0.4, Math.max(0.2, r1 - 0.4), 4),
+  z0, z1,
+);
+/** A round taper: a dome stage, a drum, a spire. */
+const rnd = (P, front, cx, cy, a, t, z0, z1) => sq(P, front, cx, cy, a, t, a, t, z0, z1);
+
+/** Each landmark, back to front, as a list of {sil, crease} standing from z. */
+const BUILD = [
+  // Arc de Triomphe: two piers carrying a deep attic, the arch the gap between them
+  (P, f, c, z) => [
+    box(P, f, c - 10, -6, c - 4, 6, 1.2, 0.8, z, z + 15),
+    box(P, f, c + 4, -6, c + 10, 6, 1.2, 0.8, z, z + 15),
+    box(P, f, c - 11, -7, c + 11, 7, 1.4, 1, z + 15, z + 19.6),
+    box(P, f, c - 11.4, -7.4, c + 11.4, 7.4, 1.4, 0.8, z + 19.6, z + 20.8),
+    box(P, f, c - 11, -7, c + 11, 7, 1.4, 1, z + 20.8, z + 24),
+    box(P, f, c - 11.6, -7.6, c + 11.6, 7.6, 1.4, 0.8, z + 24, z + 25.6),
+  ],
+  // Eiffel Tower: real proportions; three platforms at about a fifth, a third and five sixths of its height
+  (P, f, c, z) => [
+    sq(P, f, c, 0, 11, 6.6, 3, 1.6, z, z + 9),
+    box(P, f, c - 7.4, -7.4, c + 7.4, 7.4, 1.6, 1, z + 9, z + 11),
+    sq(P, f, c, 0, 5.4, 3.2, 1.4, 0.8, z + 11, z + 18),
+    box(P, f, c - 3.8, -3.8, c + 3.8, 3.8, 1, 0.6, z + 18, z + 19.4),
+    sq(P, f, c, 0, 2.8, 1, 0.8, 0.4, z + 19.4, z + 44),
+    box(P, f, c - 1.6, -1.6, c + 1.6, 1.6, 0.6, 0.4, z + 44, z + 46),
+    rnd(P, f, c, 0, 0.6, 0.15, z + 46, z + 52),
+  ],
+  // Louvre: the glass pyramid in its square court
+  (P, f, c, z) => [
+    box(P, f, c - 13, -13, c + 13, 13, 2.4, 1.2, z, z + 1.4),
+    sq(P, f, c, 0, 8.4, 0.4, 0.8, 0.3, z + 1.4, z + 14.4),
+    sq(P, f, c + 10, 0, 2, 0.2, 0.4, 0.2, z + 1.4, z + 4.6),
+    sq(P, f, c, 10, 2, 0.2, 0.4, 0.2, z + 1.4, z + 4.6),
+    sq(P, f, c, -10, 2, 0.2, 0.4, 0.2, z + 1.4, z + 4.6),
+  ],
+  // Notre-Dame: two square west towers, the nave behind them under a steep roof, the spire
+  (P, f, c, z) => [
+    box(P, f, c - 12, -8, c - 4, -1.4, 1, 0.8, z, z + 25),
+    box(P, f, c - 12, 1.4, c - 4, 8, 1, 0.8, z, z + 25),
+    box(P, f, c - 3, -5, c + 13, 5, 1, 0.8, z, z + 12),
+    taper(P, f, rrect(c - 3, -5, c + 13, 5, 1, 4), rrect(c - 3, -0.4, c + 13, 0.4, 0.3, 4), rrect(c - 2.6, -0.3, c + 12.6, 0.3, 0.2, 4), z + 12, z + 18),
+    rnd(P, f, c + 7, 0, 1, 0.15, z + 18, z + 27),
+  ],
+  // Sacré-Cœur: a white body, a drum, a tall rounded dome and its lantern
+  (P, f, c, z) => [
+    box(P, f, c - 10, -9, c + 10, 9, 2, 1, z, z + 11),
+    ...[[-7, -6], [7, -6], [-7, 6], [7, 6]].flatMap(([dx, dy]) => [
+      rnd(P, f, c + dx, dy, 2, 2, z + 11, z + 13.4),
+      rnd(P, f, c + dx, dy, 2.2, 0.5, z + 13.4, z + 17),
+    ]),
+    rnd(P, f, c, 0, 5.4, 5.4, z + 11, z + 17),
+    rnd(P, f, c, 0, 5.8, 5, z + 17, z + 21),
+    rnd(P, f, c, 0, 5, 2.6, z + 21, z + 27),
+    rnd(P, f, c, 0, 2.6, 0.9, z + 27, z + 30),
+    rnd(P, f, c, 0, 0.9, 0.9, z + 30, z + 33),
+  ],
+];
+
+function mount({ stage, svg, read }, value) {
+  const bag = disposer();
+  let stag = value;
+
+  const C = Cam(45, 0.5, 1.85);
+  fit(C, [[X0, Y0, 0], [X1, Y1, 0], [X1, Y0, 0], [X0, Y1, 0], [SP, 0, PL + LIFT + 52], [X1, Y1, -4]], 200, 166);
+  const P = proj(C), front = facing(C);
+
+  const g = mk("g", {}, svg);
+  put(solid(g), box(P, front, X0, Y0, X1, Y1, 6, 2, -4, PL));
+
+  const items = [];
+  for (let i = 0; i < N; i++) {
+    const grp = mk("g", {}, g);
+    const ped = solid(grp);
+    const parts = BUILD[i](P, front, i * SP, 0).map(() => solid(grp));
+    items.push({ ped, parts, z: tween(REST[i]), last: null });
+  }
+
+  // hit: the rest pose only. Nearest landmark by its rest centre on screen, inside the row's resting band.
+  const centres = items.map((_, i) => P(i * SP, 0, PL + REST[i] + 12));
+  const half = (centres[1][0] - centres[0][0]) / 2 + 2;
+  const tops = items.map((_, i) => P(i * SP, 0, PL + REST[i] + 52)[1]);
+  const foot = P(X1, Y1, -4)[1];
+  function hit([x, y]) {
+    let best = -1, bd = Infinity;
+    centres.forEach(([cx], i) => { const d = Math.abs(cx - x); if (d < bd) { bd = d; best = i; } });
+    if (bd > half) return -1;
+    if (y < Math.min(...tops) - 10 || y > foot + 6) return -1;
+    return best;
+  }
+
+  function draw(i, z) {
+    const it = items[i];
+    if (it.last === z) return;
+    it.last = z;
+    const c = i * SP;
+    put(it.ped, box(P, front, c - 13.5, -13.5, c + 13.5, 13.5, 3, 1.2, PL, PL + z));
+    BUILD[i](P, front, c, PL + z).forEach((p, k) => put(it.parts[k], p));
+  }
+
+  const B = register(stage, (_dt, now) => {
+    let moving = false;
+    items.forEach((it, i) => { draw(i, tval(it.z, now)); if (!tdone(it.z, now)) moving = true; });
+    return moving;
+  });
+  bag.add(B.unregister);
+
+  let act = -2;
+  const light = (a) => items.forEach((it, i) => {
+    const on = a < 0 ? i === 1 : i === a;
+    it.parts.forEach((s) => s.sil.classList.toggle("hi", on));
+  });
+  function setActive(a) {
+    if (a === act) return;
+    const now = performance.now(), from = a >= 0 ? a : Math.max(act, 0);
+    act = a;
+    items.forEach((it, i) => tset(it.z, a < 0 ? REST[i] : i === a ? LIFT : SINK, now, Math.abs(i - from) * stag));
+    light(a);
+    read.textContent = a < 0 ? "rest" : NAMES[a];
+    B.wake();
+  }
+  setActive(-1);
+
+  bag.add(pointer(stage, {
+    move: (p) => setActive(hit(p)),
+    // a press says which landmark was chosen, for a page that hosts the figure
+    down: (p) => { const i = hit(p); setActive(i); if (i >= 0) stage.dispatchEvent(new CustomEvent("hairline-pick", { detail: i, bubbles: true })); },
+    leave: () => setActive(-1),
+  }));
+  bag.add(() => svg.replaceChildren());
+
+  return {
+    set: (v) => { stag = clamp(v, 0, 120); },
+    destroy: bag.dispose,
+  };
+}
+
+hairline({
+  name: "landmarks",
+  means: "Five Paris landmarks on one plinth: the one under the pointer rises on its pedestal, and the others settle back in turn.",
+  rules: [1, 2, 5, 9],
+  range: [0, 45, 90],
+  tour: [[150, 140], [215, 170], [280, 200], null],
+  mount,
+});
+
+</script>
+</body>
+</html>
