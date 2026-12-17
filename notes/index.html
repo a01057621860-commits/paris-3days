@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>여행 준비 노트 · 파리 & 로마</title>
 <meta name="theme-color" content="#eceff1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
@@ -489,6 +492,8 @@ impf.addEventListener('change', async () => {
   impf.value = '';
 });
 })();
+// 인터넷 없이도 열리게(지도 페이지와 같은 저장소를 써요)
+if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('../sw.js', {scope: '../'}).catch(() => {});
 </script>
 </body>
 </html>

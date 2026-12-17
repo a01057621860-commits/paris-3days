@@ -1,0 +1,16 @@
+{
+  "name": "파리·로마 여행 지도",
+  "short_name": "여행 지도",
+  "description": "파리 3일, 로마 2일 일정과 3D 지도, 준비 노트",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#b9c7d6",
+  "theme_color": "#17202a",
+  "lang": "ko",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
