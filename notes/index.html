@@ -142,6 +142,8 @@ th { background: color-mix(in srgb, var(--acc, var(--ink)) 7%, #f6f7f7); }
 .ed a.yt:hover span { text-decoration: underline; }
 .ed a.yt img { width: 120px; height: 68px; object-fit: cover; border-radius: 6px; background: var(--paper-2); }
 .ed a.yt[hidden] { display: none; }
+.tools .btn.share { background: var(--a-plan); border-color: var(--a-plan); color: #fff; }
+.tools .btn.share:hover { filter: brightness(1.08); }
 </style>
 </head>
 <body>
@@ -157,13 +159,14 @@ th { background: color-mix(in srgb, var(--acc, var(--ink)) 7%, #f6f7f7); }
     <ol id="toc-info"></ol>
     <div class="tools">
       <span class="saved" id="saved" role="status" aria-live="polite">입력한 내용은 이 기기에 자동 저장돼요.</span>
+      <button class="btn share" type="button" id="shr">공유 링크 보내기</button>
       <button class="btn" type="button" id="exp">백업 파일 받기</button>
       <button class="btn" type="button" id="imp">백업 불러오기</button>
       <input type="file" id="impf" accept="application/json" hidden>
     </div>
   </aside>
   <main id="main">
-    <p class="intro">조별 노션 페이지의 항목 구성을 참고한 준비 노트예요. 빈칸은 직접 채우면 이 기기 브라우저에 자동 저장되고, 다른 기기로 옮길 땐 왼쪽(휴대폰은 위쪽)의 백업 파일을 쓰면 돼요. 국가별 기초 정보와 식당은 노션 내용을 그대로 옮겼어요.</p>
+    <p class="intro">조별 노션 페이지의 항목 구성을 참고한 준비 노트예요. 빈칸은 직접 채우면 이 기기 브라우저에 자동 저장되고, 일행에게 보낼 땐 왼쪽(휴대폰은 위쪽)의 '공유 링크 보내기'를 누르고, 받은 사람이 링크를 누르면 그 내용을 가져와요. 국가별 기초 정보와 식당은 노션 내용을 그대로 옮겼어요.</p>
   </main>
 </div>
 <script>
@@ -546,6 +549,39 @@ impf.addEventListener('change', async () => {
   catch { savedEl.textContent = '백업 파일을 읽지 못했어요.'; }
   impf.value = '';
 });
+
+/* ---------- 공유 링크: 노트를 링크 하나로 묶어 보내고, 받은 사람은 눌러서 가져와요 ---------- */
+// 내용은 링크의 # 뒤에만 담겨서 어떤 서버에도 올라가지 않아요
+const SITE = 'https://a01057621860-commits.github.io/paris-3days/notes/';
+const b64u = (u8) => { let t = ''; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = (t) => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+const pipe = async (u8, T) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new T('gzip'))).arrayBuffer());
+document.getElementById('shr').addEventListener('click', async () => {
+  try {
+    const z = await pipe(new TextEncoder().encode(JSON.stringify(S)), CompressionStream);
+    const base = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : SITE;
+    const url = `${base}#share=${b64u(z)}`;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({title: '여행 준비 노트', text: '여행 준비 노트를 보내요. 링크를 누르면 내 노트로 가져올 수 있어요.', url}); savedEl.textContent = '공유 링크를 보냈어요.'; return; }
+    await navigator.clipboard.writeText(url);
+    savedEl.textContent = '공유 링크를 복사했어요. 카톡 등에 붙여 넣어 보내세요.';
+  } catch (e) { if (e && e.name === 'AbortError') return; savedEl.textContent = '공유 링크를 만들지 못했어요. 백업 파일로 보내 주세요.'; }
+});
+const takeShare = () => {
+  if (!location.hash.startsWith('#share=')) return;
+  (async () => {
+    const raw = location.hash.slice(7);
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const d = JSON.parse(new TextDecoder().decode(await pipe(unb64u(raw), DecompressionStream)));
+      if (!d || typeof d !== 'object') throw 0;
+      if (!confirm('공유받은 준비 노트예요. 지금 이 기기에 적힌 내용을 공유받은 내용으로 바꿀까요?\n(바꾸기 전 내용은 \'백업 파일 받기\'로 먼저 저장해 둘 수 있어요)')) return;
+      if (store) { store.setItem(KEY + '-before-share', JSON.stringify(S)); store.setItem(KEY, JSON.stringify(d)); }
+      location.reload();
+    } catch { savedEl.textContent = '공유 링크를 읽지 못했어요. 링크가 잘렸는지 확인해 주세요.'; }
+  })();
+};
+takeShare();
+window.addEventListener('hashchange', takeShare);
 })();
 // 인터넷 없이도 열리게(지도 페이지와 같은 저장소를 써요)
 if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('../sw.js', {scope: '../'}).catch(() => {});
