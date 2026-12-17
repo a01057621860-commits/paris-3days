@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>처음 만나는 로마, 2일 미니어처 동선</title>
+<meta name="claude:search" content="로마 2일 여행 일정을 실제 건물과 도로로 지은 실사풍 3D 도시 위에 보여 주는 인터랙티브 여행 지도. 날짜를 고르면 동선과 일정 카드가 바뀌고, 콜로세움, 판테온, 바티칸 박물관 같은 명소를 누르면 소개, 추천 경험, 체류 시간, 운영시간과 요금 출처가 나와요. Rome itinerary map, Vatican tour, isometric city, travel planner.">
+<meta name="description" content="처음 로마에 가는 여행자를 위한 2일 일정 개념도. 바티칸 투어 포함. 날짜와 명소를 골라 동선과 장소 정보를 확인해요.">
+<meta name="theme-color" content="#b9a9c9">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-kr@5/600.css">
+<style>
+/* r8 · full-bleed diorama app: the city is the screen; a day timeline at the bottom drives a traveler, the camera and the place card together */
+/* Hallmark · critique: a printed city atlas in winter light; the map carries the colour, everything around it stays in slate ink and hairlines */
+/* Hallmark · waive 13 · the side panel holds place facts the traveller reads on the street · an itinerary tool's words are its content */
+
+:root {
+  color-scheme: light;
+  --font-body: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-display: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", serif;
+
+  /* 겨울 아연 지붕 빛의 종이와 슬레이트 잉크 */
+  --paper: #eceff1;
+  --paper-2: #e2e6e9;
+  --surface: #fafbfa;
+  --ink: #17202a;
+  --ink-2: #47515b;
+  --ink-3: #66707a;
+  --line: #d3d9de;
+  --line-strong: #aeb7bf;
+  --focus: #24467e;
+  --verified: #2f6248;
+  --verified-bg: #e3eee7;
+  --unverified: #845315;
+  --unverified-bg: #f6ecda;
+
+  /* 날짜 색: 보르도, 슬레이트 블루, 정원 초록 */
+  --day-1: #c2402a;
+  --day-1-soft: #fbe7e2;
+  --day-2: #0e7c86;
+  --day-2-soft: #dff2f3;
+  --day-3: #8a3fd0;
+  --day-3-soft: #f1e8fb;
+
+  /* 도시 모형 색 (scene.js가 읽음) */
+  --scene-snow: #f9fbfe;
+  --scene-board-side: #b7c4d8;
+  --scene-water: #5f9fcc;
+  --scene-quay: #ece3d4;
+  --scene-road: #dcd8e6;
+  --scene-park: #c6e0cc;
+  --scene-tree: #4f8f6c;
+  --scene-trunk: #8c7a6b;
+  --scene-cream: #f4e7cf;
+  --scene-rose: #f3dcd6;
+  --scene-butter: #f6e9bf;
+  --scene-sage: #dde8d3;
+  --scene-ice: #d9e6f3;
+  --scene-roof: #8e9fb8;
+  --scene-stone: #e7e4de;
+  --scene-iron: #8a6b57;
+  --scene-gold: #d4ac55;
+  --scene-copper: #84ae9f;
+  --scene-brick: #c98a71;
+  --scene-glass: #b9d6ea;
+  --scene-white: #fdfdfb;
+  --scene-dark: #3a4450;
+  --scene-umbrella: #c9584a;
+  --scene-sky: #e6f0ff;
+  --scene-ground-light: #e8d6c4;
+  --scene-window: #6c7a89;
+  --scene-shop: #5b4c43;
+  --scene-car-1: #3d4a5c;
+  --scene-car-2: #f1efe9;
+  --scene-car-3: #a23b32;
+  --scene-car-4: #9aa3ad;
+  --scene-car-5: #2b2f33;
+  /* 명소 색 (scene.js가 읽음): 실제 건물 사진에서 고른 재료 색 */
+  --lm-limestone: #d6bf8e;
+  --lm-notredame: #c9b089;
+  --lm-travertine: #f4f1e8;
+  --lm-slate: #4b5663;
+  --lm-lead: #59636e;
+  --lm-copper: #4f9a80;
+  --lm-gold: #d9a632;
+  --lm-brick: #a5513a;
+  --lm-obelisk: #c29177;
+  --lm-eiffel: #74573f;
+  --lm-glass: #5e7f94;
+  --cat-sight: #5b4a7d;
+  --cat-shop: #8c5a2b;
+  --cat-food: #2e6b65;
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --shadow-pin: 0 1px 3px rgb(23 32 42 / 0.28);
+  --shadow-sheet: 0 -12px 32px rgb(23 32 42 / 0.12);
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --sheet-peek: 148px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html,
+body { overflow-x: clip; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+ul, ol { margin: 0; padding: 0; }
+
+a { color: var(--focus); text-underline-offset: 3px; }
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-radius: var(--radius-s);
+  z-index: 50;
+}
+.skip:focus-visible { top: 12px; }
+
+
+/* ── 앱 틀: 지도가 화면 전체, 그 위에 머리, 카드, 타임라인, 서랍 ───── */
+[data-day="d1"] { --day: var(--day-1); --day-soft: var(--day-1-soft); }
+[data-day="d2"] { --day: var(--day-2); --day-soft: var(--day-2-soft); }
+[data-day="d3"] { --day: var(--day-3); --day-soft: var(--day-3-soft); }
+
+html.js,
+html.js body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.app { position: relative; }
+.js .app { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
+.js .plan { display: none; }
+
+.stage {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 55% at 88% 4%, rgb(255 203 160 / 0.6) 0%, transparent 70%),
+    radial-gradient(90% 60% at 50% 115%, #f6eef0 0%, transparent 70%),
+    linear-gradient(180deg, #8f86b8 0%, #bdaed0 45%, #ecdcdc 100%);
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+}
+.city-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+.snow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
+.stage.is-intro .pins,
+.stage.is-intro .legs { opacity: 0; }
+.pins, .legs { transition: opacity 0.4s var(--ease); }
+
+/* 공통 표면 */
+.hb, .card, .dock, .pop, .drawer {
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(23 32 42 / 0.08), 0 8px 24px rgb(23 32 42 / 0.12);
+}
+
+/* ── 머리: 제목과 지도 도구 ── */
+.hud {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+.hud > * { pointer-events: auto; }
+.brand { display: grid; gap: 0; padding-top: 2px; pointer-events: none; }
+.brand-wrap { display: grid; gap: 8px; justify-items: start; }
+.city-switch { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgb(250 251 250 / 0.82); box-shadow: 0 1px 2px rgb(23 32 42 / 0.08), 0 4px 12px rgb(23 32 42 / 0.1); }
+.city-switch a { padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-2); text-decoration: none; min-height: 28px; display: inline-flex; align-items: center; }
+.city-switch a:hover { color: var(--ink); background: var(--paper-2); }
+.city-switch a[aria-current="page"] { background: var(--ink); color: #fff; }
+.city-switch a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.brand-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.brand-sub { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.hud-tools { display: flex; gap: 8px; align-items: flex-start; }
+.hb {
+  height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background-color 0.15s var(--ease);
+}
+.hb-label { padding: 0 14px 0 11px; }
+.hb:hover { background: #fff; }
+.hb:active { transform: translateY(1px); }
+.hb svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hb[aria-expanded="true"] { background: var(--ink); color: #fff; }
+.hb[hidden] { display: none; }
+.hb-group { display: inline-flex; border-radius: 10px; box-shadow: 0 1px 2px rgb(23 32 42 / 0.08), 0 8px 24px rgb(23 32 42 / 0.12); }
+.hb-group .hb { box-shadow: none; border-radius: 0; }
+.hb-group .hb:first-child { border-radius: 10px 0 0 10px; }
+.hb-group .hb:last-child { border-radius: 0 10px 10px 0; }
+.hb-group .hb + .hb { border-left: 1px solid var(--line); }
+
+.pop-wrap { position: relative; }
+.pop {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 300px;
+  padding: 16px;
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+  animation: rise 0.18s var(--ease);
+}
+.pop[hidden] { display: none; }
+.pop-title { font-weight: 700; font-size: 15px; }
+.pop-note { font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  min-height: 36px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-3);
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.chip svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.chip-n { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.chip:hover { background: var(--paper); }
+.chip[aria-pressed="true"] { color: var(--ink); background: #fff; }
+.chip[aria-pressed="true"][data-cat="sight"] { border-color: var(--cat-sight); }
+.chip[aria-pressed="true"][data-cat="shop"] { border-color: var(--cat-shop); }
+.chip[aria-pressed="true"][data-cat="food"] { border-color: var(--cat-food); }
+.chip[aria-pressed="true"][data-cat="sight"] svg { color: var(--cat-sight); }
+.chip[aria-pressed="true"][data-cat="shop"] svg { color: var(--cat-shop); }
+.chip[aria-pressed="true"][data-cat="food"] svg { color: var(--cat-food); }
+.legend { list-style: none; display: flex; gap: 18px; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 12px; }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legend svg { width: 34px; height: 12px; overflow: visible; }
+.legend path { fill: none; stroke: var(--ink-2); stroke-width: 2.5; stroke-linecap: round; }
+.legend .lg-walk { stroke-width: 5; stroke-dasharray: 0.1 7.5; }
+.legend .lg-case { stroke: var(--line-strong); stroke-width: 6; }
+.legend .lg-metro { stroke-width: 3; }
+.legend .lg-stn { fill: #fff; stroke: var(--ink-2); stroke-width: 1.6; }
+
+/* ── 장소 카드 ── */
+.card {
+  position: absolute;
+  z-index: 9;
+  left: 16px;
+  bottom: calc(var(--dock-h, 128px) + 28px);
+  width: 372px;
+  max-height: calc(100% - var(--dock-h, 128px) - 108px);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  border-radius: 18px;
+}
+.card-in { padding: 18px 20px 16px; display: grid; gap: 8px; }
+.card.is-in .card-in { animation: fade 0.22s var(--ease); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.card-k {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--day, var(--ink-2));
+  font-variant-numeric: tabular-nums;
+}
+.card-in[data-cat] .card-k { color: var(--ink-2); }
+.card-k svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.card-k .num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--day);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cat-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; }
+.cat-ico svg { width: 13px; height: 13px; }
+.card-in[data-cat="sight"] .cat-ico { background: var(--cat-sight); }
+.card-in[data-cat="shop"] .cat-ico { background: var(--cat-shop); }
+.card-in[data-cat="food"] .cat-ico { background: var(--cat-food); }
+.day-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--day); flex: none; }
+.card-t {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.card-route { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 19px; }
+.card-route .arrow { color: var(--day); font-family: var(--font-body); font-weight: 400; }
+.card-fr { font-size: 13px; color: var(--ink-3); margin-top: -4px; }
+.card-d { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.card-meta { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.card-next { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); padding-top: 10px; border-top: 1px solid var(--line); }
+.card-next.is-end { font-weight: 500; color: var(--ink-3); }
+.has-thumb { grid-template-columns: 76px 1fr; column-gap: 14px; }
+.has-thumb > :not(.thumb):not(.card-head) { grid-column: 1 / -1; }
+.thumb { margin: 0; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; background: var(--day-soft); }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card-head { display: grid; gap: 4px; align-content: center; min-width: 0; }
+.card-head .card-fr { margin-top: 0; }
+.card-acts { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.cta, .ghost {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: filter 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+.cta { background: var(--day, var(--ink)); color: #fff; }
+.card-in[data-cat] .cta { background: var(--ink); }
+.cta:hover { filter: brightness(1.08); }
+.cta svg { width: 14px; height: 14px; fill: currentColor; }
+.ghost { color: var(--ink); border: 1px solid var(--line-strong); background: transparent; }
+.ghost:hover { background: var(--paper); }
+.ghost svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cta:active, .ghost:active, .nav-b:active { transform: translateY(1px); }
+.card-nav { margin-left: auto; display: inline-flex; gap: 4px; }
+.nav-b {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+}
+.nav-b:hover { background: var(--paper); }
+.nav-b[disabled] { opacity: 0.35; cursor: default; }
+.nav-b svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── 타임라인 독 ── */
+.dock {
+  position: absolute;
+  z-index: 9;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  border-radius: 18px;
+  padding: 10px 18px 12px 12px;
+  display: grid;
+  gap: 4px;
+  transition: right 0.25s var(--ease);
+}
+.days { display: flex; gap: 4px; padding-left: 4px; }
+.day-tab {
+  height: 36px;
+  padding: 0 12px 0 10px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+.day-tab b { font-weight: 700; }
+.day-date { font-variant-numeric: tabular-nums; }
+.day-title { color: var(--ink-3); font-size: 13px; }
+.day-tab .day-dot { opacity: 0.45; }
+.day-tab:hover { background: var(--paper); color: var(--ink); }
+.day-tab[aria-selected="true"] { background: var(--day-soft); color: var(--ink); }
+.day-tab[aria-selected="true"] b { color: var(--day); }
+.day-tab[aria-selected="true"] .day-dot { opacity: 1; }
+.day-tab[aria-selected="true"] .day-title { color: var(--ink-2); }
+
+.tl { display: flex; align-items: center; gap: 14px; }
+.tl-play {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--day);
+  color: #fff;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--day) 40%, transparent);
+  transition: transform 0.15s var(--ease), filter 0.15s var(--ease);
+}
+.tl-play:hover { filter: brightness(1.08); }
+.tl-play:active { transform: scale(0.96); }
+.tl-play svg { width: 20px; height: 20px; }
+.tl-play .i-play { fill: currentColor; margin-left: 3px; }
+.tl-play .i-pause { display: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.dock.is-playing .i-play { display: none; }
+.dock.is-playing .i-pause { display: block; }
+
+.tl-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  margin: 0 12px;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 8px;
+}
+.tl-track:focus-visible { outline-offset: 6px; }
+.tl-ticks { position: absolute; left: 0; right: 0; top: 2px; height: 16px; }
+.tl-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tl-ticks span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 1px;
+  height: 5px;
+  background: var(--line-strong);
+}
+.tl-rail { position: absolute; left: 0; right: 0; top: 40px; height: 0; }
+.seg { position: absolute; top: 0; transform: translateY(-50%); }
+.seg[data-kind="stay"] {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--day-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--day) 28%, transparent);
+}
+.seg[data-kind="walk"] {
+  height: 6px;
+  background-image: radial-gradient(circle, var(--day) 2px, transparent 2.4px);
+  background-size: 7px 6px;
+  background-repeat: repeat-x;
+  background-position: center;
+}
+.seg[data-kind="metro"] { height: 4px; border-radius: 2px; background: var(--day); }
+.seg .ratp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-style: normal; box-shadow: 0 0 0 2px var(--surface); }
+.node {
+  position: absolute;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--day);
+  background: var(--surface);
+  border: 2px solid var(--day);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.node.is-past { background: var(--day); color: #fff; }
+.node.is-now { background: var(--day); color: #fff; transform: translate(-50%, -50%) scale(1.22); box-shadow: 0 0 0 4px color-mix(in srgb, var(--day) 22%, transparent); }
+.tl-head {
+  position: absolute;
+  top: 20px;
+  bottom: 2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  border-radius: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+}
+.dock.is-live .tl-head { opacity: 1; }
+.tl-clock {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.dock.is-live .tl-ticks { opacity: 0.5; }
+.tl-head[data-edge="end"] .tl-clock { transform: translateX(calc(-100% + 4px)); }
+.tl-head[data-edge="start"] .tl-clock { transform: translateX(-4px); }
+
+/* ── 서랍 ── */
+.scrim { position: fixed; inset: 0; z-index: 19; background: rgb(15 22 30 / 0.36); animation: fade 0.2s var(--ease); }
+.scrim[hidden] { display: none; }
+@keyframes fade { from { opacity: 0; } }
+.drawer {
+  position: absolute;
+  z-index: 20;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: 420px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slide-in 0.26s var(--ease);
+}
+.drawer[hidden] { display: none; }
+@keyframes slide-in { from { opacity: 0; transform: translateX(16px); } }
+.has-drawer .dock { right: 452px; }
+.has-drawer .hud { right: 452px; }
+.drawer-head { position: relative; padding: 20px 64px 14px 24px; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
+.drawer-k { font-size: 13px; font-weight: 600; color: var(--day, var(--ink-2)); font-variant-numeric: tabular-nums; }
+.drawer-head h2 { font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
+.drawer-head h2:focus { outline: none; }
+.drawer-x { position: absolute; top: 14px; right: 14px; box-shadow: none; }
+.drawer-x:hover { background: var(--paper); }
+.grip { display: none; }
+.drawer-body { flex: 1; overflow: auto; padding: 20px 24px 32px; overscroll-behavior: contain; }
+#drawer-main { display: grid; gap: 20px; }
+.drawer-fr { font-size: 14px; color: var(--ink-3); margin-top: -12px; }
+.drawer[data-kind="place"] .figure,
+.drawer[data-kind="place"] .foot { display: none; }
+.detail-intro { font-size: 16px; line-height: 1.7; }
+.detail-section { border-top: 1px solid var(--line); padding-top: 16px; }
+.detail-section h3 { font-size: 14px; color: var(--ink-3); font-weight: 600; margin-bottom: 8px; }
+.detail-section ul { list-style: none; display: grid; gap: 8px; }
+.detail-section li { padding-left: 16px; position: relative; }
+.detail-section li::before { content: ""; position: absolute; left: 2px; top: 0.72em; width: 6px; height: 1px; background: var(--ink-3); }
+.stay { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.stay small { font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--ink-3); margin-left: 8px; }
+.facts { list-style: none; display: grid; gap: 12px; }
+.detail-section .facts li { padding: 0; }
+.detail-section .facts li::before { display: none; }
+.fact { padding: 12px 0 0; border-top: 1px dashed var(--line); font-size: 15px; line-height: 1.55; }
+.facts .fact:first-child { border-top: 0; padding-top: 0; }
+.fact-tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 0 7px; border-radius: 4px; margin-right: 8px; }
+.fact[data-status="verified"] .fact-tag { color: var(--verified); background: var(--verified-bg); }
+.fact[data-status="unverified"] .fact-tag { color: var(--unverified); background: var(--unverified-bg); }
+.fact-src { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-3); }
+.fact-src a { display: inline-flex; align-items: center; min-height: 40px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pager .btn { flex: 1; min-width: 0; justify-content: center; }
+.pager .btn:last-child { justify-content: center; }
+.btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: background-color 0.15s var(--ease);
+}
+.btn:hover { background: var(--paper); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: 0.4; cursor: default; }
+.btn.map { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn.map:hover { background: var(--ink-2); }
+.btn svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.photo { margin: 0 -24px; }
+.photo img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper-2); }
+.photo figcaption { padding: 4px 24px 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.photo figcaption a { color: inherit; display: inline-flex; align-items: center; min-height: 40px; }
+.leg-line { margin-top: 8px; }
+.leg { display: inline-flex; gap: 8px; align-items: flex-start; }
+.leg svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: 4px; }
+.near-list { list-style: none; display: grid; gap: 2px; }
+.detail-section .near-list li { padding-left: 0; }
+.detail-section .near-list li::before { display: none; }
+.near {
+  width: calc(100% + 24px);
+  min-height: 44px;
+  padding: 6px 12px;
+  margin: 0 -12px;
+  border-radius: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  transition: background-color 0.15s var(--ease);
+}
+.near:hover { background: var(--paper); }
+.near > svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.near[data-cat="sight"] > svg { color: var(--cat-sight); }
+.near[data-cat="shop"] > svg { color: var(--cat-shop); }
+.near[data-cat="food"] > svg { color: var(--cat-food); }
+.near span { display: grid; font-weight: 600; line-height: 1.35; }
+.near small { font-size: 13px; font-weight: 400; color: var(--ink-3); }
+
+.figure { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.figure h3 { font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+.figure p { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.figure-stage { width: 100%; border-radius: 12px; cursor: pointer; }
+.figure-read { font-family: var(--font-display); font-size: 18px; font-weight: 600; min-height: 28px; color: var(--ink); }
+.foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; font-size: 13px; line-height: 1.6; color: var(--ink-3); }
+.foot strong { color: var(--ink-2); font-weight: 600; }
+
+/* 스크립트가 꺼졌을 때의 정적 일정 */
+.plan { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; }
+.plan h2 { font-family: var(--font-display); font-size: 24px; }
+.plan h3 { margin-top: 24px; }
+
+/* 평면 개념도 */
+.flat-map { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; z-index: 1; }
+.flat-map:active { cursor: grabbing; }
+.flat-img, .flat-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.flat-svg { overflow: hidden; pointer-events: none; }
+#flat-route polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#flat-route .flat-walk-case, #flat-route .flat-metro-case { stroke: white; stroke-width: 7px; }
+#flat-route .flat-walk { stroke-width: 4px; }
+#flat-route .flat-metro { stroke-width: 3.5px; stroke-dasharray: 1 6; }
+#flat-route[data-day="d1"] { stroke: var(--day-1); }
+#flat-route[data-day="d2"] { stroke: var(--day-2); }
+#flat-route[data-day="d3"] { stroke: var(--day-3); }
+#flat-route[data-day] .flat-walk-case, #flat-route[data-day] .flat-metro-case { stroke: white; }
+#flat-me { fill: white; stroke-width: 3px; stroke: var(--day-1); }
+#flat-me[data-day="d2"] { stroke: var(--day-2); }
+#flat-me[data-day="d3"] { stroke: var(--day-3); }
+
+/* ── 중간 화면 ── */
+@media (max-width: 1180px) {
+  .day-title { display: none; }
+  .card { width: 340px; }
+  .drawer { width: 380px; }
+  .has-drawer .dock, .has-drawer .hud { right: 412px; }
+}
+
+/* ── 휴대폰 ── */
+@media (max-width: 860px) {
+  .hud { top: calc(10px + env(safe-area-inset-top)); left: 14px; right: 10px; }
+  .brand-title { font-size: 21px; }
+  .brand-sub { font-size: 12px; }
+  .hb-label { padding: 0; width: 40px; }
+  .hb-label span {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .hud-tools { gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 200px; }
+  #btn-in, #btn-out { display: none; }
+  .hb-group .hb:first-child { border-radius: 10px; }
+  .pop { width: min(300px, calc(100vw - 24px)); right: -88px; }
+
+  .dock { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); padding: 8px 12px 6px 8px; border-radius: 16px; }
+  .days { padding-left: 0; }
+  .day-tab { flex: 1; justify-content: center; padding: 0 6px; gap: 5px; font-size: 13px; }
+  .day-tab .day-dot { display: none; }
+  .tl { gap: 6px; }
+  .tl-play { width: 42px; height: 42px; }
+  .tl-track { margin: 0 12px 0 14px; height: 56px; }
+  .tl-ticks span.is-odd { visibility: hidden; }
+  .tl-rail { top: 37px; }
+  .node { width: 20px; height: 20px; font-size: 10.5px; }
+
+  .card { left: 8px; right: 8px; width: auto; bottom: calc(var(--dock-h, 112px) + 16px + env(safe-area-inset-bottom)); border-radius: 16px; max-height: 42dvh; }
+  .card-in { padding: 14px 16px 12px; gap: 6px; }
+  .card-t { font-size: 20px; }
+  .card-route { font-size: 16px; }
+  .card-d { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .has-thumb { grid-template-columns: 56px 1fr; column-gap: 12px; }
+  .thumb { width: 56px; height: 56px; border-radius: 10px; }
+  .card-meta { display: none; }
+  .card-in.is-day .card-meta, .card-in[data-cat] .card-meta { display: block; }
+  .card-next { padding-top: 8px; }
+  .cta, .ghost { height: 40px; padding: 0 14px; }
+
+  .drawer {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 90dvh;
+    border-radius: 18px 18px 0 0;
+    animation: sheet-in 0.28s var(--ease);
+    transition: transform 0.2s var(--ease);
+  }
+  .drawer.is-dragging { transition: none; }
+  @keyframes sheet-in { from { transform: translateY(40px); opacity: 0; } }
+  .has-drawer .dock, .has-drawer .hud { right: 8px; }
+  .has-drawer .hud { right: 10px; }
+  .drawer-head { padding: 22px 60px 12px 20px; touch-action: none; }
+  .grip { display: block; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--line-strong); }
+  .drawer-head h2 { font-size: 21px; }
+  .drawer-body { padding: 18px 20px calc(28px + env(safe-area-inset-bottom)); }
+  .photo { margin: 0 -20px; }
+  .photo figcaption { padding: 4px 20px 0; }
+}
+@media (max-width: 380px) {
+  .day-date { display: none; }
+  .ghost { padding: 0 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ── 지도 위 핀 ── */
+.pins { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  will-change: transform;
+}
+/* 일정 핀: 동그라미 + 아래 꼬리, 꼬리 끝이 그 장소예요 */
+.pin-dot {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 4px 8px 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: #fff;
+  background: var(--pin, var(--ink-3));
+  border: 2.5px solid #fff;
+  box-shadow: 0 2px 6px rgb(23 32 42 / 0.3);
+  transform-origin: 50% 100%;
+  transition: transform 0.2s var(--ease), opacity 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.pin-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 1px);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--pin, var(--ink-3));
+  transform: translateX(-50%);
+}
+.pin-n { line-height: 1; }
+.pin[data-day="d1"] { --pin: var(--day-1); --pin-soft: var(--day-1-soft); }
+.pin[data-day="d2"] { --pin: var(--day-2); --pin-soft: var(--day-2-soft); }
+.pin[data-day="d3"] { --pin: var(--day-3); --pin-soft: var(--day-3-soft); }
+/* 다른 날 장소: 번호 없이 작은 점 */
+.pin.is-other .pin-dot {
+  width: 12px;
+  height: 12px;
+  margin: 32px 16px 0;
+  border-width: 2px;
+  font-size: 0;
+  box-shadow: 0 1px 3px rgb(23 32 42 / 0.3);
+  transform-origin: 50% 50%;
+}
+.pin.is-other .pin-dot::after { display: none; }
+.pin.is-other:hover .pin-dot { transform: scale(1.3); }
+.pin.is-active { z-index: 3; }
+.pin.is-active .pin-dot { transform: scale(1.25); box-shadow: 0 0 0 6px color-mix(in srgb, var(--pin) 22%, transparent), 0 3px 10px rgb(23 32 42 / 0.32); }
+.pin:not(.is-other):hover .pin-dot { transform: scale(1.1); }
+.pin.is-active:hover .pin-dot { transform: scale(1.25); }
+.pin:focus-visible { outline-offset: -4px; border-radius: 999px; }
+.pin.is-off { visibility: hidden; }
+/* 이름표: 흰 알약, 시간은 작게 */
+.pin-name {
+  display: none;
+  position: absolute;
+  left: 38px;
+  top: 6px;
+  padding: 3px 10px 3px 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(23 32 42 / 0.18);
+}
+.pin-name small { font-size: 11.5px; font-weight: 500; color: var(--ink-3); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.pin.is-labeled .pin-name,
+.pin:hover .pin-name,
+.pin:focus-visible .pin-name,
+.pin.is-active .pin-name { display: block; }
+.pin.is-other .pin-name { top: 28px; left: 32px; }
+.pin.is-flip .pin-name { left: auto; right: 38px; }
+.pin.is-other.is-flip .pin-name { right: 32px; }
+.pin.is-active .pin-name { left: 42px; background: var(--ink); color: #fff; }
+.pin.is-active.is-flip .pin-name { left: auto; right: 42px; }
+.pin.is-active .pin-name small { color: rgb(255 255 255 / 0.72); }
+/* 일정 밖 추천: 평소엔 작은 점, 올리거나 고르면 아이콘 */
+.pin-x { align-items: center; }
+.pin-ico {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--ink-3);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgb(23 32 42 / 0.28);
+  transition: width 0.18s var(--ease), height 0.18s var(--ease), margin 0.18s var(--ease);
+}
+.pin-ico svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.15s var(--ease); }
+.pin-x[data-cat="sight"] .pin-ico { background: var(--cat-sight); }
+.pin-x[data-cat="shop"] .pin-ico { background: var(--cat-shop); }
+.pin-x[data-cat="food"] .pin-ico { background: var(--cat-food); }
+.pin-x:hover .pin-ico,
+.pin-x:focus-visible .pin-ico,
+.pin-x.is-active .pin-ico { width: 26px; height: 26px; margin: 9px; }
+.pin-x:hover .pin-ico svg,
+.pin-x:focus-visible .pin-ico svg,
+.pin-x.is-active .pin-ico svg { opacity: 1; }
+.pin-x .pin-name { left: 38px; top: 10px; }
+.pin-x.is-flip .pin-name { left: auto; right: 38px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* 동선 구간 이름표 */
+.legs { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.leg-chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(23 32 42 / 0.14);
+  will-change: transform;
+}
+.leg-chip svg { width: 14px; height: 14px; stroke: var(--ink-2); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.leg-chip.is-off { visibility: hidden; }
+.leg-chip.is-static { position: static; box-shadow: none; will-change: auto; }
+/* 파리 메트로 표지: 남색 원에 흰 M, 노선 번호는 노선 고유색 */
+.ratp, .mline {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.ratp { background: #c8102e; color: #fff; border-radius: 3px; }
+.mline { background: #6c7a89; color: #fff; margin-left: -2px; }
+.mline[data-line="1"] { background: #ffcd00; color: #17202a; }
+/* 하루 순서: 레일 위 정류장 (도보는 점, 대중교통은 실선) */
+.stops { list-style: none; display: grid; }
+.detail-section .stops li { padding-left: 0; }
+.detail-section .stops li::before { display: none; }
+.stop { position: relative; }
+.detail-section .stop[data-next]:not([data-next=""])::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 40px;
+  bottom: -4px;
+  border-left: 3px dotted var(--rail, var(--line-strong));
+}
+.detail-section .stop[data-next="metro"]::after { border-left-style: solid; }
+.stop[data-day="d1"] { --rail: var(--day-1); }
+.stop[data-day="d2"] { --rail: var(--day-2); }
+.stop[data-day="d3"] { --rail: var(--day-3); }
+.stop-btn {
+  width: 100%;
+  min-height: 44px;
+  margin: 0 -8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-s);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  font-weight: 600;
+  transition: background-color 0.2s var(--ease);
+}
+.stop-btn:hover { background: var(--paper); }
+.stop-n {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--surface);
+  background: var(--rail);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--rail);
+}
+.stop-text { display: grid; line-height: 1.35; }
+.stop-text small { font-size: 13px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.stop-leg { display: flex; gap: 8px; align-items: center; padding: 2px 0 10px 44px; font-size: 14px; color: var(--ink-3); }
+.stop-leg svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+
+/* 지도 자료 출처 */
+.osm-credit { position: absolute; right: 12px; bottom: calc(var(--dock-h, 132px) + 14px); z-index: 3; font-size: 11px; line-height: 1; padding: 4px 7px; border-radius: 6px; color: var(--ink-2); background: color-mix(in srgb, white 72%, transparent); text-decoration: none; }
+.osm-credit:hover { text-decoration: underline; }
+.osm-credit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 평면 ↔ 3D 바꾸기 */
+.mode-switch { height: 40px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; border-radius: 10px; border: 1px solid var(--line); background: var(--paper, white); color: var(--ink); cursor: pointer; box-shadow: 0 2px 8px rgb(20 30 50 / 0.12); max-width: 230px; text-align: center; }
+.mode-switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 휴대폰 카드 접기 */
+.card-fold { display: none; }
+@media (max-width: 860px) {
+  .card-fold { display: grid; place-items: center; position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); cursor: pointer; }
+  .card-fold svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s var(--ease); }
+  .card-fold:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .card .card-in { padding-right: 44px; }
+  .card-in.is-day .card-d { -webkit-line-clamp: 1; }
+  .card.is-folded { cursor: pointer; }
+  .card.is-folded .card-fold svg { transform: rotate(180deg); }
+  .card.is-folded .card-in { padding: 10px 44px 10px 14px; gap: 2px; }
+  .card.is-folded .card-in > :not(.card-k):not(.card-head):not(.card-t),
+  .card.is-folded .card-fr { display: none; }
+  .card.is-folded .has-thumb { grid-template-columns: 1fr; }
+  .card.is-folded .card-t { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.err-note { position: fixed; left: 8px; right: 8px; top: 8px; z-index: 99; margin: 0; padding: 8px 12px; font-size: 12px; border-radius: 8px; background: rgb(40 20 20 / 0.88); color: white; }
+.map-loading { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 5; margin: 0; padding: 12px 18px; border-radius: 12px; background: rgb(255 255 255 / 0.92); color: var(--ink); font-size: 14px; font-weight: 600; box-shadow: 0 4px 16px rgb(20 30 50 / 0.15); }
+.is-loading .pins { visibility: hidden; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#dock">타임라인으로 건너뛰기</a>
+<main class="app" id="app">
+  <h1 class="sr-only">처음 만나는 로마, 2일 미니어처 동선</h1>
+  <section class="stage" id="stage" aria-label="로마 미니어처 도시 개념도">
+    <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+    <div class="pins" id="pins" aria-label="명소 선택"></div>
+    <a class="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a>
+  </section>
+
+  <header class="hud" id="hud">
+    <div class="brand-wrap">
+      <div class="brand" aria-hidden="true">
+        <p class="brand-title">로마, 2일</p>
+        <p class="brand-sub">2027년 1월 19–20일 · 미니어처 동선</p>
+      </div>
+      <nav class="city-switch" aria-label="도시 바꾸기"><a href="../">파리</a><a href="./" aria-current="page">로마</a></nav>
+    </div>
+    <nav class="hud-tools" aria-label="지도 도구">
+      <button class="hb hb-label" type="button" id="btn-plan" aria-haspopup="dialog" aria-controls="drawer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>일정표</span>
+      </button>
+      <div class="pop-wrap">
+        <button class="hb hb-label" type="button" id="btn-layers" aria-expanded="false" aria-controls="layers">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/></svg><span>추천 장소</span>
+        </button>
+        <div class="pop" id="layers" hidden>
+          <p class="pop-title">일정 밖 추천 장소</p>
+          <div class="filters" id="filters" role="group" aria-label="지도에 표시할 추천 장소"></div>
+          <p class="pop-note">구글 지도에서 리뷰가 많은 곳 위주로 골랐어요. 평점과 운영시간은 확인하지 못했어요.</p>
+          <ul class="legend" aria-label="동선 선 모양">
+            <li><svg viewBox="0 0 40 12" aria-hidden="true"><path class="lg-walk" d="M4 6h32"/></svg>도보</li>
+            <li><svg viewBox="0 0 40 12" aria-hidden="true"><path class="lg-case" d="M3 10Q20 -4 37 10"/><path class="lg-metro" d="M3 10Q20 -4 37 10"/><circle class="lg-stn" cx="3" cy="10" r="2.6"/><circle class="lg-stn" cx="37" cy="10" r="2.6"/></svg>대중교통</li>
+          </ul>
+        </div>
+      </div>
+      <span class="hb-group">
+        <button class="hb" type="button" id="btn-home" aria-label="도시 전체 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="hb" type="button" id="btn-in" aria-label="확대"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="hb" type="button" id="btn-out" aria-label="축소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      </span>
+    </nav>
+  </header>
+
+  <article class="card" id="card" aria-live="polite" aria-atomic="false"></article>
+
+  <section class="dock" id="dock" aria-label="하루 타임라인" tabindex="-1">
+    <div class="days" role="tablist" aria-label="여행 날짜" id="days"></div>
+    <div class="tl">
+      <button class="tl-play" type="button" id="tl-play" aria-label="하루 재생">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+      </button>
+      <div class="tl-track" id="tl-track" role="slider" tabindex="0" aria-label="하루 시간" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="tl-ticks" id="tl-ticks" aria-hidden="true"></div>
+        <div class="tl-rail" id="tl-rail" aria-hidden="true"></div>
+        <div class="tl-head" id="tl-head" aria-hidden="true"><span class="tl-clock" id="tl-clock">09:00</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-head" id="drawer-head">
+      <span class="grip" aria-hidden="true"></span>
+      <p class="drawer-k" id="drawer-k"></p>
+      <h2 id="drawer-title" tabindex="-1"></h2>
+      <button class="hb drawer-x" type="button" id="drawer-x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="drawer-body" id="drawer-body">
+      <div id="drawer-main"></div>
+      <footer class="foot" id="foot">
+        <p><strong>여행 동선을 이해하기 위한 3D 지도</strong>예요. 지형, 건물, 도로, 강, 가로수는 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">오픈스트리트맵</a> 실제 자료(© OpenStreetMap 기여자, ODbL)로 그렸고, 높이만 1.15배로 살짝 키웠어요. 오벨리스크, 분수, 성 베드로 광장 열주는 실제 크기에 맞춰 따로 만들었어요. 명소 건물은 눈에 잘 띄게 조금 키웠어요. 도보 동선은 오픈스트리트맵 도보 길찾기로 그린 예시 경로예요.</p>
+        <p>일정은 프로젝트 공유 문서 「광청아 필드스터디 유럽 일정」의 로마 일정(1/19 고대 로마, 1/20 바티칸)을 따랐어요. 1/18 저녁 도착과 1/21 출발은 지도에서 뺐어요.</p>
+        <p>운영시간과 요금은 각 장소의 공식 사이트에서 2026년 12월 17일 확인했고, 장소 설명의 링크로 출처를 남겼어요. 확인하지 못한 정보는 미확인으로 따로 표시했어요. 체류 시간은 원 일정 시간표를 바탕으로 한 추천값이에요.</p>
+      </footer>
+    </div>
+  </aside>
+
+  <section class="plan" id="plan" aria-labelledby="plan-title">
+    <noscript><h2 id="plan-title">2일 일정 전체</h2>
+<h3>1일차 1월 19일 화요일, 콜로세움과 고대 로마, 분수와 계단</h3><p>콜로세움과 포로 로마노에서 고대 로마를 보고, 판테온과 트레비 분수를 지나 스페인 계단까지 걸어요.</p>
+<ol><li><p><strong>09:00 콜로세움</strong> (Colosseo)</p>
+<p>서기 80년에 문을 연 거대한 원형 경기장. 고대 로마를 대표하는 건물이에요.</p><p>추천 경험: 2층 관람석에서 경기장 바닥과 지하 구조 내려다보기, 바깥에서 콘스탄티누스 개선문과 함께 사진 찍기</p><p>권장 체류 시간(추천값): 약 1시간 30분</p><p>이동 참고: 같은 24시간 통합권으로 포로 로마노와 팔라티노 언덕으로 걸어서 이동.</p><p>다음 장소까지 도보: 같은 표로 포로 로마노 입구까지 도보 약 5분(추정)</p>
+<ul><li>공식 확인: 24시간 통합권(콜로세움, 포로 로마노, 팔라티노) €16 + 예매 수수료 €2. 시간 지정 실명 예매, 여권 지참. <a href="https://colosseo.it/en/tickets/24h-colosseum-roman-forum-and-palatine/">콜로세움 공식 24시간 통합권</a>, 2026년 12월 17일 확인</li><li>공식 확인: 2026년 10월 25일~2027년 2월 28일 겨울 시간: 16:30 닫고 마지막 입장 15:30. 1월 1일 휴관. <a href="https://colosseo.it/en/visit/opening-times-and-tickets/">콜로세움 공식 운영시간</a>, 2026년 12월 17일 확인</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Colosseo%2C%20Roma">지도에서 보기</a></p></li><li><p><strong>10:30 포로 로마노와 팔라티노 언덕</strong> (Foro Romano e Palatino)</p>
+<p>고대 로마의 광장과 신전, 원로원 터가 모인 곳. 뒤 언덕은 황제들의 궁전 자리예요.</p><p>추천 경험: 티투스 개선문에서 원로원(쿠리아)까지 성스러운 길 걷기, 팔라티노 언덕 위에서 포로 로마노 전체 내려다보기</p><p>권장 체류 시간(추천값): 2~3시간</p><p>이동 참고: 캄피돌리오 언덕 쪽 출구로 나와 베네치아 광장까지 걸어서.</p><p>다음 장소까지 도보: 캄피돌리오 쪽으로 나와 도보 약 10분(추정)</p>
+<ul><li>공식 확인: 콜로세움과 같은 24시간 통합권으로 들어가요. 겨울에는 16:30에 닫아요. <a href="https://colosseo.it/en/visit/opening-times-and-tickets/">콜로세움 공식 운영시간</a>, 2026년 12월 17일 확인</li><li>미확인: 그늘과 매점이 거의 없어요. 물과 간식을 챙기세요(원 일정 팁).</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Foro%20Romano%2C%20Roma">지도에서 보기</a></p></li><li><p><strong>13:30 베네치아 광장과 비토리아노</strong> (Piazza Venezia · Vittoriano (Altare della Patria))</p>
+<p>하얀 대리석으로 지은 통일 기념관. 로마 한복판 교통의 중심 광장 앞에 있어요.</p><p>추천 경험: 정면 계단에서 베네치아 광장과 포리 임페리알리 거리 바라보기, 점심 뒤 소화 겸 광장 한 바퀴</p><p>권장 체류 시간(추천값): 약 40분</p><p>이동 참고: 판테온까지 골목길로 걸어서 이동.</p><p>다음 장소까지 도보: 도보 약 14분(추정)</p>
+<ul><li>미확인: 바깥 계단과 테라스는 무료로 볼 수 있어요. 전망 엘리베이터는 유료이고, 이번에는 요금을 공식 확인하지 않았어요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Altare%20della%20Patria%2C%20Roma">지도에서 보기</a></p></li><li><p><strong>14:30 판테온</strong> (Pantheon)</p>
+<p>2천 년 가까이 거의 그대로 남은 로마 신전. 지름 43m 돔 꼭대기에 둥근 구멍(오쿨루스)이 뚫려 있어요.</p><p>추천 경험: 돔 한가운데 오쿨루스로 들어오는 빛 올려다보기, 라파엘로의 무덤 찾아보기</p><p>권장 체류 시간(추천값): 약 40분</p><p>이동 참고: 트레비 분수까지 골목길 도보.</p><p>다음 장소까지 도보: 도보 약 10분(추정)</p>
+<ul><li>공식 확인: 일반 €7(2026년 7월 1일부터), 18~25세 EU 시민 €2. <a href="https://direzionemuseiroma.cultura.gov.it/en/pantheon">판테온 공식 안내</a>, 2026년 12월 17일 확인</li><li>미확인: 운영 09:00~19:00, 마지막 입장 18:30으로 안내돼요. 종교 행사가 있으면 바뀔 수 있어요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Pantheon%2C%20Roma">지도에서 보기</a></p></li><li><p><strong>15:30 트레비 분수</strong> (Fontana di Trevi)</p>
+<p>궁전 벽 전체를 무대처럼 쓴 바로크 분수. 동전을 던지면 로마에 다시 온다는 이야기로 유명해요.</p><p>추천 경험: 등을 돌리고 오른손으로 왼쪽 어깨 너머 동전 던지기, 분수 앞 아랫단에 내려가 가까이 보기</p><p>권장 체류 시간(추천값): 약 30분</p><p>이동 참고: 스페인 계단까지 걸어서.</p><p>다음 장소까지 도보: 도보 약 10분(추정)</p>
+<ul><li>공식 확인: 2026년 2월부터 분수 가까운 아랫단 구역은 €2 입장권이 필요해요(2027년 12월 31일까지). 멀리서 보는 건 무료. <a href="https://www.turismoroma.it/en/news/trevi-fountain-new-entry-fee-one-romes-symbols">로마시 관광청 트레비 분수 안내</a>, 2026년 12월 17일 확인</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Fontana%20di%20Trevi%2C%20Roma">지도에서 보기</a></p></li><li><p><strong>16:30 스페인 계단</strong> (Scalinata di Trinità dei Monti)</p>
+<p>스페인 광장에서 트리니타 데이 몬티 성당까지 이어지는 135개 계단.</p><p>추천 경험: 계단 꼭대기에서 해 질 무렵 콘도티 거리 내려다보기, 광장의 바르카차(배 모양) 분수 보기</p><p>권장 체류 시간(추천값): 약 30분</p><p>이동 참고: 저녁 뒤 메트로 A선 Spagna역에서 Termini를 거쳐 B선으로 숙소.</p>
+<ul><li>미확인: 계단에 앉는 것은 시 규정으로 금지돼 있어요(벌금 대상). 공식 규정 원문은 이번에 확인하지 않았어요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Spanish%20Steps%2C%20Roma">지도에서 보기</a></p></li></ol>
+<h3>2일차 1월 20일 수요일, 바티칸 투어와 테베레강 저녁</h3><p>아침 일찍 바티칸 박물관과 시스티나 성당을 돌고, 성 베드로 대성당을 본 뒤 강을 건너 트라스테베레에서 마지막 밤.</p>
+<ol><li><p><strong>09:00 바티칸 박물관과 시스티나 성당 (투어)</strong> (Musei Vaticani · Cappella Sistina)</p>
+<p>역대 교황이 모은 미술품 박물관. 마지막 방이 미켈란젤로의 천장화와 「최후의 심판」이 있는 시스티나 성당이에요.</p><p>추천 경험: 피나코테카 → 라파엘로의 방 → 시스티나 성당 순서로 보기(원 일정 동선), 솔방울 정원과 나선 계단(브라만테 계단) 찾기, 시스티나 성당은 촬영 금지, 조용히 감상</p><p>권장 체류 시간(추천값): 3~4시간</p><p>이동 참고: 점심은 근처 Pizzarium 조각 피자. 오후에 성 베드로 광장으로 걸어서.</p><p>다음 장소까지 도보: 시스티나 성당 뒤 연결 통로 또는 성벽 따라 도보 약 15분(추정)</p>
+<ul><li>공식 확인: 일반 €20 + 온라인 예약 €5. 공식 판매처는 tickets.museivaticani.va 하나뿐이에요(비슷한 주소의 비싼 사이트 주의). <a href="https://www.museivaticani.va/content/museivaticani/en/organizza-visita/tariffe-e-biglietti.html">바티칸 박물관 공식 요금</a>, 2026년 12월 17일 확인</li><li>공식 확인: 월~토 08:00~20:00(마지막 입장 18:00). 1월 1일과 6일 휴관. <a href="https://www.museivaticani.va/content/museivaticani/en/organizza-visita/orari-e-biglietti.html">바티칸 박물관 공식 운영시간</a>, 2026년 12월 17일 확인</li><li>미확인: 공식 가이드 투어(한국어는 드묾)와 오디오 가이드는 공식 예매 사이트에서 함께 고를 수 있어요. 투어 요금은 이번에 확인하지 못했어요.</li><li>미확인: 무릎과 어깨를 가리는 옷차림이 필요해요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Musei%20Vaticani%2C%20Roma">지도에서 보기</a></p></li><li><p><strong>13:30 성 베드로 대성당과 광장</strong> (Basilica di San Pietro)</p>
+<p>세계에서 가장 큰 성당 가운데 하나. 미켈란젤로가 설계한 돔과 베르니니의 타원형 광장이 있어요.</p><p>추천 경험: 미켈란젤로의 「피에타」 보기, 광장 바닥의 원판에 서서 열주가 한 줄로 겹쳐 보이는 자리 찾기, 여유가 되면 돔 쿠폴라 올라가기(유료)</p><p>권장 체류 시간(추천값): 약 1시간 30분</p><p>이동 참고: 콘칠리아치오네 거리를 따라 테베레강 쪽 산탄젤로 성까지 도보.</p><p>다음 장소까지 도보: 콘칠리아치오네 거리 따라 도보 약 18분(추정)</p>
+<ul><li>미확인: 대성당 입장은 무료이고 보안 검색 줄이 길어요. 수요일 오전에는 교황 일반알현이 있어 오후 방문으로 잡았어요(원 일정).</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Basilica%20di%20San%20Pietro%2C%20Citt%C3%A0%20del%20Vaticano">지도에서 보기</a></p></li><li><p><strong>15:30 산탄젤로 성과 다리</strong> (Castel Sant'Angelo)</p>
+<p>하드리아누스 황제의 무덤으로 지어 요새와 교황 피난처로 쓰인 둥근 성. 다리 위에 천사상이 늘어서 있어요.</p><p>추천 경험: 천사의 다리 위 베르니니 천사상 따라 걷기, 강 건너에서 성과 성 베드로 돔을 한 장에 담기</p><p>권장 체류 시간(추천값): 약 40분</p><p>이동 참고: 다리를 건너 나보나 광장까지 걸어서.</p><p>다음 장소까지 도보: 다리 건너 도보 약 15분(추정)</p>
+<ul><li>미확인: 바깥과 다리는 무료로 볼 수 있어요. 성 내부는 유료이고 이번에는 요금을 확인하지 않았어요.</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Castel%20Sant'Angelo%2C%20Roma">지도에서 보기</a></p></li><li><p><strong>16:30 나보나 광장</strong> (Piazza Navona)</p>
+<p>옛 경기장 모양 그대로 길쭉한 바로크 광장. 가운데 베르니니의 4대강 분수가 있어요.</p><p>추천 경험: 4대강 분수의 나일, 갠지스, 도나우, 라플라타 조각 찾기, 광장 둘레 카페에서 잠깐 쉬기</p><p>권장 체류 시간(추천값): 약 40분</p><p>이동 참고: 시스토 다리를 건너 트라스테베레까지 걸어서.</p><p>다음 장소까지 도보: 테베레강 건너 도보 약 20분(추정)</p>
+<ul><li>미확인: 야외 광장이라 운영시간과 요금은 해당 없어요(공식 확인 안 함).</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Piazza%20Navona%2C%20Roma">지도에서 보기</a></p></li><li><p><strong>18:00 트라스테베레</strong> (Trastevere · Santa Maria in Trastevere)</p>
+<p>테베레강 건너편의 오래된 골목 동네. 담쟁이 덮인 골목과 트라토리아가 모여 있어요.</p><p>추천 경험: 산타 마리아 인 트라스테베레 성당의 금빛 모자이크 보기, 마지막 밤 조 회식(6인, TheFork 예약 권장)</p><p>권장 체류 시간(추천값): 저녁 식사</p><p>이동 참고: 숙소까지는 트램 8번으로 Termini 근처까지 간 뒤 메트로 B선(추정).</p>
+<ul><li>미확인: 식당은 19:30 이후에 붐벼요. 6명이면 예약하세요(원 일정 팁).</li></ul>
+<p><a href="https://www.google.com/maps/search/?api=1&amp;query=Santa%20Maria%20in%20Trastevere%2C%20Roma">지도에서 보기</a></p></li></ol>
+<h3>일정 밖 추천 장소</h3><p>구글 지도에서 리뷰가 많은 유명 장소 위주로 골랐어요. 평점, 리뷰 수, 운영시간은 실시간으로 확인하지 못해 적지 않았어요. 가기 전에 지도 링크에서 확인하세요.</p><ul><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Arco%20di%20Costantino%2C%20Roma">콘스탄티누스 개선문</a>: 콜로세움 바로 옆, 로마에서 가장 큰 개선문.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Piazza%20del%20Campidoglio%2C%20Roma">캄피돌리오 광장</a>: 미켈란젤로가 설계한 언덕 위 광장, 포로 로마노 전망.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Bocca%20della%20Verit%C3%A0%2C%20Roma">진실의 입</a>: 손을 넣으면 거짓말쟁이를 문다는 대리석 가면.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Piazza%20del%20Popolo%2C%20Roma">포폴로 광장</a>: 오벨리스크와 쌍둥이 성당이 있는 북쪽 관문 광장.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Galleria%20Borghese%2C%20Roma">보르게세 미술관</a>: 베르니니 조각이 모인 미술관(예약제).</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Campo%20de'%20Fiori%2C%20Roma">캄포 데 피오리</a>: 아침 시장이 서는 광장.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Basilica%20di%20Santa%20Maria%20Maggiore%2C%20Roma">산타 마리아 마조레 대성당</a>: 테르미니역 가까운 4대 성당 가운데 하나.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Terrazza%20del%20Gianicolo%2C%20Roma">자니콜로 언덕 전망대</a>: 로마 시내 지붕과 돔이 한눈에 보이는 언덕.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Circo%20Massimo%2C%20Roma">키르쿠스 막시무스</a>: 전차 경주장이 있던 길쭉한 들판.</li><li>명소 <a href="https://www.google.com/maps/search/?api=1&amp;query=Santa%20Maria%20sopra%20Minerva%2C%20Roma">산타 마리아 소프라 미네르바</a>: 판테온 뒤 코끼리 오벨리스크와 파란 천장 성당.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Via%20dei%20Condotti%2C%20Roma">콘도티 거리</a>: 스페인 계단 앞 명품 거리.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Rinascente%20Roma%20Tritone%2C%20Roma">리나센테 트리토네</a>: 옥상 테라스가 있는 백화점.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Castroni%20Via%20Cola%20di%20Rienzo%2C%20Roma">카스트로니</a>: 바티칸 근처 식료품점, 커피와 먹거리 기념품.</li><li>상점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Porta%20Portese%2C%20Roma">포르타 포르테세 시장</a>: 일요일 벼룩시장(이번 일정 요일엔 안 열려요).</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Pizzarium%20Bonci%2C%20Roma">피자리움</a>: 바티칸 근처 조각 피자. 2일차 점심 후보.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Trapizzino%20Trastevere%2C%20Roma">트라피치노 트라스테베레</a>: 삼각 주머니 빵 속에 로마 요리를 채운 간식.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Antico%20Forno%20Roscioli%2C%20Roma">안티코 포르노 로시올리</a>: 캄포 데 피오리 근처의 오래된 빵집, 조각 피자.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Giolitti%2C%20Roma">졸리티</a>: 판테온 근처 오래된 젤라토 가게.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Tazza%20d'Oro%2C%20Roma">타짜 도로</a>: 판테온 옆 커피집, 그라니타 디 카페.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Sant'Eustachio%20Il%20Caff%C3%A8%2C%20Roma">산 에우스타키오 일 카페</a>: 판테온 뒤 에스프레소 명소.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Tonnarello%2C%20Roma">토나렐로</a>: 트라스테베레 로마 파스타 식당. 2일차 저녁 후보.</li><li>음식점 <a href="https://www.google.com/maps/search/?api=1&amp;query=Fatamorgana%20Monti%2C%20Roma">파타 모르가나 몬티</a>: 몬티 지구 젤라토. 1일차 쉬는 시간 후보.</li></ul></noscript>
+  </section>
+</main>
+
+<script type="module">
+import{b as ye,c as ve,d as O,e as G,f as $e,g as rt,h as kt,j as be,k as we}from"./js/chunk-5M5AHHE6.js";var Me={colosseo:{file:"colosseo.jpg",title:"Colosseo_2020.jpg",artist:"FeaturedPics",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg",kb:188},foro:{file:"foro.jpg",title:"Foro_Romano_Musei_Capitolini_Roma.jpg",artist:"Wolfgang Moroder",license:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Foro_Romano_Musei_Capitolini_Roma.jpg",kb:152},vitt:{file:"vitt.jpg",title:"Vittoriano_Altare_della_Patria_2013-09-16.jpg",artist:"Max_Ryazanov",license:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Vittoriano_Altare_della_Patria_2013-09-16.jpg",kb:143},pantheon:{file:"pantheon.jpg",title:"Pantheon_(Rome)_-_Right_side_and_front.jpg",artist:"NikonZ7II",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Pantheon_(Rome)_-_Right_side_and_front.jpg",kb:226},trevi:{file:"trevi.jpg",title:"Trevi_Fountain_-_Roma.jpg",artist:"NikonZ7II",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Trevi_Fountain_-_Roma.jpg",kb:146},spagna:{file:"spagna.jpg",title:"Piazza_di_Spagna_(Rome)_0004.jpg",artist:"Arnaud 25",license:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Piazza_di_Spagna_(Rome)_0004.jpg",kb:361},vatmus:{file:"vatmus.jpg",title:"Sistina-interno.jpg",artist:"Snowdog (\uC774\uD0C8\uB9AC\uC544\uC5B4 \uC704\uD0A4\uBC31\uACFC)",license:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Sistina-interno.jpg",kb:599},peter:{file:"peter.jpg",title:"Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg",artist:"Alvesgaspar",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg",kb:139},sangelo:{file:"sangelo.jpg",title:"Castel_Sant'Angelo_at_Night.jpg",artist:"Livioandronico2013",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Castel_Sant%27Angelo_at_Night.jpg",kb:193},navona:{file:"navona.jpg",title:"Piazza_Navona_(Rome)_at_night.jpg",artist:"NikonZ7II",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Piazza_Navona_(Rome)_at_night.jpg",kb:164},trast:{file:"trast.jpg",title:"Santa_Maria_in_Trastevere_fountain.jpg",artist:"Jensens",license:"Public domain",page:"https://commons.wikimedia.org/wiki/File:Santa_Maria_in_Trastevere_fountain.jpg",kb:173}};document.documentElement.classList.add("js");var $=t=>document.querySelector(t);addEventListener("error",t=>{let e=document.createElement("p");e.className="err-note",e.setAttribute("role","status"),e.textContent="\uC624\uB958: "+String(t.message||t.error||"").slice(0,120),document.body.append(e),setTimeout(()=>e.remove(),15e3)});var p=t=>String(t).replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]),at=t=>O.find(e=>e.id===t),nt=t=>G.find(e=>e.id===t),lt=t=>rt.find(e=>e.id===t),Et=t=>G.filter(e=>e.day===t).sort((e,a)=>e.order-a.order),Ut=(t,e)=>Math.hypot(t.pos[0]-e.pos[0],t.pos[1]-e.pos[1]),Ke=65,Tt=window.matchMedia("(prefers-reduced-motion: reduce)"),W=window.matchMedia("(max-width: 860px)");for(let t of rt){let e=G.reduce((a,i)=>Ut(t,i)<Ut(t,a)?i:a,G[0]);t.near=e,t.nearDay=e.day,t.nearM=Math.round(Ut(t,e)*Ke/50)*50}var T={map:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 1 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',sight:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M5 10h14M12 4l8 6H4z M7 10v8M12 10v8M17 10v8"/></svg>',shop:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',food:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h12v3a6 6 0 0 1-12 0z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v4M12 3v4"/></svg>',walk:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M12 15l-1-5 4 2 2 3M11 10l-3 2-1 3"/></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',list:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',ext:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>',metro:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M8 21l2-4M16 21l-2-4M5 11h14"/><circle cx="9" cy="14" r="0.6"/><circle cx="15" cy="14" r="0.6"/></svg>'},r={day:"d1",place:null,mode:"day",clock:0,cats:{sight:!0,shop:!0,food:!0}},z={on:!1,raf:0,last:0},dt=t=>{let[e,a]=t.split(":").map(Number);return e*60+a},_t=t=>{let e=Math.round(t);return`${String(Math.floor(e/60)).padStart(2,"0")}:${String(e%60).padStart(2,"0")}`};function Ce(t,e){let a=t.match(/(\d+)(?:~(\d+))?\s*시간(?:\s*(\d+)\s*분)?/);return a?(+a[1]+ +(a[2]||a[1]))/2*60+ +(a[3]||0):(a=t.match(/(\d+)(?:~(\d+))?\s*분/),a?(+a[1]+ +(a[2]||a[1]))/2:/몇 분/.test(t)?5:e)}var Ve=t=>t.mode==="metro"?20:Ce(t.text.replace(/\(.*?\)/g,""),15),Jt={};function K(t){if(Jt[t])return Jt[t];let e=Et(t),a=[];return e.forEach((i,s)=>{let n=dt(i.time),c=e[s+1];if(c){let m=dt(c.time),g=Math.min(Ve(i.leg||{mode:"walk",text:""}),(m-n)*.6);a.push({kind:"stop",i:s,t0:n,t1:m-g,play:2.6}),a.push({kind:"leg",i:s,t0:m-g,t1:m,play:Math.max(1.8,Math.min(4,1.4+g*.1))})}else a.push({kind:"stop",i:s,t0:n,t1:n+Math.min(120,Ce(i.stay,60)),play:2.6})}),Jt[t]={stops:e,segs:a,start:a[0].t0,end:a[a.length-1].t1}}function gt(t,e){for(let i of t.segs)if(e<i.t1)return{seg:i,f:Math.max(0,(e-i.t0)/Math.max(1e-6,i.t1-i.t0))};return{seg:t.segs[t.segs.length-1],f:1}}var Ge=t=>t*t*(3-2*t),Ht=$("#days");Ht.innerHTML=O.map(t=>`
+  <button class="day-tab" role="tab" type="button" id="tab-${t.id}" data-day="${t.id}" aria-selected="false" tabindex="-1">
+    <span class="day-dot" aria-hidden="true"></span><b>${t.n}\uC77C\uCC28</b><span class="day-date">${p(t.short)}</span><span class="day-title">${p(t.title)}</span>
+  </button>`).join("");Ht.addEventListener("click",t=>{let e=t.target.closest(".day-tab");e&&vt(e.dataset.day)});Ht.addEventListener("keydown",t=>{let e=O.findIndex(i=>i.id===r.day),a=null;t.key==="ArrowRight"&&(a=(e+1)%O.length),t.key==="ArrowLeft"&&(a=(e-1+O.length)%O.length),t.key==="Home"&&(a=0),t.key==="End"&&(a=O.length-1),a!=null&&(t.preventDefault(),vt(O[a].id),$(`#tab-${O[a].id}`).focus())});var qt=$("#pins");qt.innerHTML=G.map(t=>{let e=at(t.day);return`<button class="pin" type="button" data-id="${t.id}" data-day="${t.day}" aria-label="${e.n}\uC77C\uCC28 ${t.order}\uBC88, ${p(t.time)} ${p(t.name)}">
+    <span class="pin-dot" aria-hidden="true"><span class="pin-n">${t.order}</span></span><span class="pin-name" aria-hidden="true"><small>${p(t.time)}</small>${p(t.name)}</span></button>`}).join("")+rt.map(t=>`<button class="pin pin-x" type="button" data-id="${t.id}" data-cat="${t.cat}" aria-label="\uCD94\uCC9C ${kt[t.cat]}, ${p(t.name)}">
+    <span class="pin-ico" aria-hidden="true">${T[t.cat]}</span><span class="pin-name" aria-hidden="true">${p(t.name)}</span></button>`).join("");var ee=new Map([...qt.querySelectorAll(".pin")].map(t=>[t.dataset.id,t]));qt.addEventListener("click",t=>{let e=t.target.closest(".pin");e&&it(e.dataset.id)});var ae=$("#filters");ae.innerHTML=Object.entries(kt).map(([t,e])=>`
+  <button class="chip" type="button" data-cat="${t}" aria-pressed="true">${T[t]}${e}<span class="chip-n">${rt.filter(a=>a.cat===t).length}</span></button>`).join("");ae.addEventListener("click",t=>{let e=t.target.closest(".chip");if(!e)return;let a=e.dataset.cat;r.cats[a]=!r.cats[a],e.setAttribute("aria-pressed",String(r.cats[a])),Wt()});var ne=$("#btn-layers"),Yt=$("#layers");function se(t){Yt.hidden=!t,ne.setAttribute("aria-expanded",String(t))}ne.addEventListener("click",()=>se(Yt.hidden));document.addEventListener("pointerdown",t=>{!Yt.hidden&&!t.target.closest(".pop-wrap")&&se(!1)});var C=$("#stage"),pt=!1;(function(){let e=$("#snow"),a=e&&e.getContext("2d");if(!a)return;let i=0,s=0,n=1,c=[],m=0,g=0,h=!0,v=R=>{let w=Math.random();return{x:Math.random()*i,y:R??Math.random()*s,r:.8+w*2.6,vy:14+w*34,sway:6+w*14,ph:Math.random()*Math.PI*2,f:.4+Math.random()*.8,a:.45+w*.5}};function x(){let R=C.getBoundingClientRect();n=Math.min(2,window.devicePixelRatio||1),i=Math.max(1,R.width),s=Math.max(1,R.height),e.width=Math.round(i*n),e.height=Math.round(s*n),a.setTransform(n,0,0,n,0,0);let w=Math.round(Math.min(260,i*s/5200));for(;c.length<w;)c.push(v());c.length=w,B(0)}function B(R){a.clearRect(0,0,i,s);for(let w of c){R&&(w.y+=w.vy*R,w.ph+=w.f*R,w.y>s+6&&Object.assign(w,v(-6)));let Ct=w.x+Math.sin(w.ph)*w.sway;a.beginPath(),a.fillStyle=`rgba(255,255,255,${w.a})`,a.shadowColor="rgba(120,150,190,0.35)",a.shadowBlur=w.r*1.5,a.arc((Ct%i+i)%i,w.y,w.r,0,Math.PI*2),a.fill()}}function $t(R){if(m=0,document.body.classList.contains("is-flat")){e.hidden=!0;return}if(!h||document.hidden||Tt.matches)return;let w=g?Math.min(.05,(R-g)/1e3):0;g=R,B(w),m=requestAnimationFrame($t)}let F=()=>{!m&&h&&!document.hidden&&!Tt.matches&&(g=0,m=requestAnimationFrame($t))};new ResizeObserver(x).observe(C),new IntersectionObserver(([R])=>{h=R.isIntersecting,F()}).observe(C),document.addEventListener("visibilitychange",F),Tt.addEventListener("change",()=>{B(0),F()}),x(),F()})();var b,ct=!1,Ot="paris3d-loading",Y=(()=>{try{let t=window.localStorage;return t.setItem("t","1"),t.removeItem("t"),t}catch{return null}})(),te=Y&&Y.getItem(Ot)==="1",je="paris-map-mode",Re=matchMedia("(pointer: coarse)").matches&&Math.min(innerWidth,innerHeight)<700,ke=new URLSearchParams(location.search),Ue=ke.has("flat")?"2d":ke.has("3d")?"3d":Y&&Y.getItem(je)||(Re?"2d":"3d");try{if(Ue==="2d"||te)throw new Error("no webgl");U=document.createElement("p"),U.className="map-loading",U.setAttribute("role","status"),U.textContent="3D \uC9C0\uB3C4\uB97C \uBD88\uB7EC\uC624\uB294 \uC911\uC774\uC5D0\uC694\u2026",C.append(U),document.body.classList.add("is-loading");let{createScene:t,supportsWebGL:e}=await import("./js/scene-P3DA7FA3.js");if(!e())throw new Error("no webgl");Y&&Y.setItem(Ot,"1"),b=t(C,{places:G,extras:rt,onPick:a=>it(a),onUserMove:()=>{pt=!0,I(),Dt(!0)},reduced:()=>Tt.matches}),requestAnimationFrame(()=>requestAnimationFrame(()=>{U.remove(),document.body.classList.remove("is-loading")}))}catch(t){typeof U<"u"&&U&&U.remove(),document.body.classList.remove("is-loading"),t.message!=="no webgl"&&console.error(t),ct=!0,b=sa(C,{onUserMove:()=>{pt=!0,I(),Dt(!0)}}),document.body.classList.add("is-flat")}var U;if(Re||te){let t=document.createElement("button");t.type="button",t.className="mode-switch",t.textContent=ct?"3D\uB85C \uBCF4\uAE30":"\uD3C9\uBA74 \uC9C0\uB3C4",ct&&te&&(t.title="\uC9C0\uB09C\uBC88 3D \uC9C0\uB3C4\uAC00 \uBA48\uCDB0\uC11C \uD3C9\uBA74\uC73C\uB85C \uC5F4\uC5C8\uC5B4\uC694"),t.addEventListener("click",()=>{Y&&(Y.setItem(je,ct?"3d":"2d"),Y.removeItem(Ot));let e=new URL(location.href),a=e.searchParams.has("flat")||e.searchParams.has("3d");e.searchParams.delete("flat"),e.searchParams.delete("3d"),Y||e.searchParams.set(ct?"3d":"flat",""),Y&&!a?location.reload():location.replace(e.toString())}),$(".hud-tools").prepend(t)}if(Y&&!ct){let t=()=>Y.removeItem(Ot);setTimeout(t,8e3),addEventListener("pagehide",t)}function Qt(t){if(t===r.place)return 0;let e=nt(t);return e?e.day===r.day?1:2:3}var xe=[...ee.keys()],At=document.createElement("div");At.className="legs";At.setAttribute("aria-hidden","true");qt.before(At);function ie(t){if(t.mode==="metro"){let a=t.text.match(/(\d+)호선/);return`<span class="ratp" aria-hidden="true">M</span>${a?`<span class="mline" data-line="${a[1]}" aria-hidden="true">${a[1]}</span>${a[1]}\uD638\uC120`:"\uBA54\uD2B8\uB85C"}`}let e=t.text.match(/도보 (?:약 )?([\d~]+분)/);return`${T.walk}${e?e[1]:"\uB3C4\uBCF4"}`}function Pe(t){if(t.mode==="metro"){let a=t.text.match(/\d+호선/);return a?`\uBA54\uD2B8\uB85C ${a[0]}`:"\uBA54\uD2B8\uB85C"}let e=t.text.match(/도보 (?:약 )?([\d~]+분)/);return e?`\uB3C4\uBCF4 ${e[1]}`:"\uB3C4\uBCF4"}var Le=null;function Je(){if(!b.legPoints)return;Le!==r.day&&(Le=r.day,At.innerHTML=G.filter(s=>s.day===r.day&&s.leg).sort((s,n)=>s.order-n.order).map(s=>`<span class="leg-chip" data-id="${s.id}" data-mode="${s.leg.mode}" data-day="${s.day}">${ie(s.leg)}</span>`).join(""));let t=C.clientWidth,e=C.clientHeight,a=b.zoom()>1.15,i=G.filter(s=>s.day===r.day).map(s=>{let[n,c]=b.project(s.id);return[n,c-20]});for(let{from:s,x:n,y:c}of b.legPoints()){let m=At.querySelector(`[data-id="${s}"]`);if(!m)continue;let g=i.some(([v,x])=>Math.abs(v-n)<64&&Math.abs(x-c)<30),h=!a||g||n<0||c<0||n>t||c>e;h||i.push([n,c]),m.classList.toggle("is-off",h),m.style.transform=`translate3d(${Math.round(n)}px, ${Math.round(c)}px, 0) translate(-50%, -50%)`}}function Wt(){Je();let t=C.clientWidth,e=C.clientHeight,a=[],i=[];xe.sort((s,n)=>Qt(s)-Qt(n));for(let s of xe){let n=ee.get(s),c=lt(s),[m,g]=b.project(s),h=m<-20||g<-20||m>t+20||g>e+20,v=c&&!r.cats[c.cat]&&s!==r.place,x=Qt(s),B=x===3?16:30,$t=x===3&&a.some(([R,w])=>Math.abs(R-m)<B&&Math.abs(w-g)<B),F=h||v||$t;n.classList.toggle("is-off",F),F||a.push([m,g]),n.style.transform=`translate3d(${Math.round(m-22)}px, ${Math.round(g-(c?22:38))}px, 0)`,x<=1&&!F?i.push({el:n,x:m,y:g,w:n._lw||(n._lw=Qe(n))}):n.classList.remove("is-labeled")}ta(i)}function Qe(t){let e=t.querySelector(".pin-name");if(!e)return 0;let a=e.style.display;e.style.display="block";let i=e.offsetWidth;return e.style.display=a,i}function ta(t){let e=[],a=!b.zoom||b.zoom()>1.2,i=C.clientWidth;for(let{el:s,x:n,y:c,w:m}of t){let g=n+22+m>i-8;s.classList.toggle("is-flip",g);let h=g?[n-18-m,c-34,n-14,c-8]:[n+14,c-34,n+18+m,c-8],v=e.some(B=>h[0]<B[2]&&h[2]>B[0]&&h[1]<B[3]&&h[3]>B[1]),x=(a||s.classList.contains("is-active"))&&!v;s.classList.toggle("is-labeled",x),x&&e.push(h),e.push([n-15,c-38,n+15,c])}}b.onRender(Wt);window.addEventListener("resize",()=>requestAnimationFrame(Wt));var ea=$("#hud"),P=$("#card");W.matches&&P.classList.add("is-folded");var J=$("#dock"),j=$("#drawer"),Xt=$("#scrim"),Z=$("#tl-track"),zt=$("#tl-rail"),_e=$("#tl-head");new ResizeObserver(()=>$("#app").style.setProperty("--dock-h",J.offsetHeight+"px")).observe(J);$("#btn-home").addEventListener("click",()=>He());$("#btn-in").addEventListener("click",()=>b.zoomBy(1.4));$("#btn-out").addEventListener("click",()=>b.zoomBy(1/1.4));$("#btn-plan").addEventListener("click",()=>ht("plan"));function mt(){let t=C.getBoundingClientRect(),e=Math.max(0,ea.getBoundingClientRect().bottom-t.top),a=Math.max(0,t.bottom-J.getBoundingClientRect().top),i=0,s=0;return W.matches?a=Math.max(a,t.bottom-P.getBoundingClientRect().top):(i=(P.getBoundingClientRect().right-t.left)*.8,j.hidden||(s=t.right-j.getBoundingClientRect().left)),[Math.round((i-s)/2),Math.round((a-e)/2)]}function Be(t,e="photo"){let a=Me[t.id];return a?`<figure class="${e}">
+    <img src="img/${p(a.file)}" alt="${e==="photo"?`${p(t.name)} \uC2E4\uC81C \uBAA8\uC2B5`:""}" loading="lazy" decoding="async">
+    ${e==="photo"?`<figcaption>\uC0AC\uC9C4 ${p(a.artist)}, ${p(a.license)}, <a href="${p(a.page)}" target="_blank" rel="noopener">\uC704\uD0A4\uBBF8\uB514\uC5B4 \uACF5\uC6A9</a></figcaption>`:""}
+  </figure>`:""}function aa(t){return`<span class="leg" data-mode="${t.mode}">${T[t.mode]}<span><strong>${t.mode==="metro"?"\uB300\uC911\uAD50\uD1B5":"\uB3C4\uBCF4"}</strong> ${p(t.text)}</span></span>`}function na(t){return rt.filter(e=>e.nearDay===t).sort((e,a)=>e.nearM-a.nearM)}function Ee(t){return`<ul class="facts">${t.map(e=>`<li class="fact" data-status="${e.status}">
+    <span class="fact-tag">${e.status==="verified"?"\uACF5\uC2DD \uD655\uC778":"\uBBF8\uD655\uC778"}</span>${p(e.text)}
+    ${e.src?`<span class="fact-src">\uCD9C\uCC98 <a href="${p(e.src)}" target="_blank" rel="noopener">${p(e.srcName)}</a>, ${ye} \uD655\uC778</span>`:""}
+  </li>`).join("")}</ul>`}var Ae="";function oe(){let t=K(r.day),e=at(r.day),a,i;if(r.mode==="extra"){let n=lt(r.place);a="x"+n.id,i=`<div class="card-in" data-cat="${n.cat}">
+      <p class="card-k"><span class="cat-ico" aria-hidden="true">${T[n.cat]}</span>\uCD94\uCC9C ${kt[n.cat]} \xB7 \uC77C\uC815 \uBC16</p>
+      <h2 class="card-t">${p(n.name)}</h2><p class="card-fr">${p(n.fr)}</p>
+      <p class="card-d">${p(n.line)}</p>
+      <p class="card-meta">${at(n.nearDay).n}\uC77C\uCC28 ${p(n.near.name)}\uC5D0\uC11C \uC9C1\uC120\uC73C\uB85C \uC57D ${n.nearM}m</p>
+      <div class="card-acts">
+        <button class="cta" type="button" data-go="${n.near.id}">${p(n.near.name)} \uBCF4\uAE30</button>
+        <a class="ghost" href="${p(n.map)}" target="_blank" rel="noopener">${T.ext}\uC9C0\uB3C4 \uC571<span class="sr-only"> (\uC0C8 \uCC3D, Google \uC9C0\uB3C4)</span></a>
+      </div></div>`}else if(r.mode==="time"){let{seg:n}=gt(t,r.clock),c=t.stops[n.i];if(n.kind==="leg"){let m=t.stops[n.i+1];a="l"+c.id,i=`<div class="card-in is-moving" data-day="${e.id}">
+        <p class="card-k">${c.leg.mode==="metro"?'<span class="ratp" aria-hidden="true">M</span>':T.walk}\uC774\uB3D9 \uC911 \xB7 ${p(Pe(c.leg))}</p>
+        <h2 class="card-t card-route"><span>${p(c.name)}</span><span class="arrow" aria-hidden="true">\u2192</span><span>${p(m.name)}</span></h2>
+        <p class="card-d">${p(c.leg.text)}</p>
+        <p class="card-meta">${p(m.time)} \uB3C4\uCC29 \uC608\uC815 \xB7 ${m.order}\uBC88\uC9F8 \uC7A5\uC18C</p>
+        <div class="card-acts"><button class="cta" type="button" data-stop="${n.i+1}">${p(m.name)} \uBC14\uB85C \uBCF4\uAE30</button></div></div>`}else{let m=t.stops[n.i+1];a="s"+c.id,i=`<div class="card-in has-thumb" data-day="${e.id}">
+        ${Be(c,"thumb")}
+        <div class="card-head">
+          <p class="card-k"><span class="num" aria-hidden="true">${c.order}</span>${e.n}\uC77C\uCC28 \xB7 ${p(c.time)}</p>
+          <h2 class="card-t">${p(c.name)}</h2><p class="card-fr">${p(c.fr)}</p>
+        </div>
+        <p class="card-d">${p(c.intro)}</p>
+        <p class="card-meta">\uBA38\uBB34\uB294 \uC2DC\uAC04 ${p(c.stay)}</p>
+        ${m&&c.leg?`<p class="card-next"><span class="leg-chip is-static" data-mode="${c.leg.mode}">${ie(c.leg)}</span><span>\uB2E4\uC74C, ${p(m.name)}</span></p>`:'<p class="card-next is-end">\uC774\uB0A0 \uB9C8\uC9C0\uB9C9 \uC7A5\uC18C\uC608\uC694</p>'}
+        <div class="card-acts">
+          <button class="cta" type="button" data-more="${c.id}">\uC790\uC138\uD788 \uBCF4\uAE30</button>
+          <a class="ghost" href="${p(c.map)}" target="_blank" rel="noopener">${T.ext}\uC9C0\uB3C4 \uC571<span class="sr-only"> (\uC0C8 \uCC3D, Google \uC9C0\uB3C4)</span></a>
+          <span class="card-nav">
+            <button class="nav-b" type="button" data-stop="${n.i-1}" aria-label="\uC774\uC804 \uC7A5\uC18C" ${n.i?"":"disabled"}>${T.prev}</button>
+            <button class="nav-b" type="button" data-stop="${n.i+1}" aria-label="\uB2E4\uC74C \uC7A5\uC18C" ${m?"":"disabled"}>${T.next}</button>
+          </span>
+        </div></div>`}}else a="d"+e.id,i=`<div class="card-in is-day" data-day="${e.id}">
+      <p class="card-k"><span class="day-dot" aria-hidden="true"></span>${e.n}\uC77C\uCC28 \xB7 ${p(e.date)} ${e.weekday}\uC694\uC77C</p>
+      <h2 class="card-t">${p(e.title)}</h2>
+      <p class="card-d">${p(e.summary)}</p>
+      <p class="card-meta">\uC7A5\uC18C ${t.stops.length}\uACF3 \xB7 ${_t(t.start)}\u2013${_t(t.end)}</p>
+      <div class="card-acts">
+        <button class="cta" type="button" data-act="play">${T.play}\uD558\uB8E8 \uB530\uB77C\uAC00\uAE30</button>
+        <button class="ghost" type="button" data-act="plan">${T.list}\uC77C\uC815\uD45C</button>
+      </div></div>`;if(a===Ae)return;Ae=a;let s=P.contains(document.activeElement);P.innerHTML=i+'<button class="card-fold" type="button" aria-label="\uCE74\uB4DC \uC811\uAE30" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>',Fe(),P.dataset.day=r.day,P.classList.remove("is-in"),P.offsetWidth,P.classList.add("is-in"),s&&(P.querySelector(".cta")||P).focus({preventScroll:!0})}function Fe(){let t=P.querySelector(".card-fold");if(!t)return;let e=P.classList.contains("is-folded");t.setAttribute("aria-expanded",String(!e)),t.setAttribute("aria-label",e?"\uCE74\uB4DC \uD3BC\uCE58\uAE30":"\uCE74\uB4DC \uC811\uAE30")}function Dt(t){!W.matches||P.classList.contains("is-folded")===t||(P.classList.toggle("is-folded",t),Fe())}P.addEventListener("click",t=>{if(t.target.closest(".card-fold")){Dt(!P.classList.contains("is-folded"));return}if(P.classList.contains("is-folded")&&!t.target.closest("a")){Dt(!1);return}let e=t.target.closest("button");e&&(e.dataset.act==="play"?Ie():e.dataset.act==="plan"?ht("plan"):e.dataset.more?ht("place",e.dataset.more):e.dataset.stop!=null?(I(),St(+e.dataset.stop)):e.dataset.go&&it(e.dataset.go))});var Se=null;function Nt(){let t=K(r.day),e=t.end-t.start,a=h=>`${((h-t.start)/e*100).toFixed(3)}%`,i=(h,v)=>`${((v-h)/e*100).toFixed(3)}%`;if(Se!==r.day){Se=r.day,J.dataset.day=r.day;let h=[];for(let v=Math.ceil(t.start/60);v*60<=t.end;v++)h.push(`<span class="${v%2?"is-odd":""}" style="left:${a(v*60)}">${v}\uC2DC</span>`);$("#tl-ticks").innerHTML=h.join(""),zt.innerHTML=t.segs.map(v=>{let x=t.stops[v.i],B=v.kind==="leg"?x.leg?x.leg.mode:"walk":"stay";return`<span class="seg" data-kind="${B}" style="left:${a(v.t0)};width:${i(v.t0,v.t1)}">${B==="metro"?'<i class="ratp">M</i>':""}</span>`}).join("")+t.stops.map((v,x)=>`<span class="node" data-i="${x}" style="left:${a(dt(v.time))}">${v.order}</span>`).join(""),Z.setAttribute("aria-valuemin",String(t.start)),Z.setAttribute("aria-valuemax",String(Math.round(t.end)))}let s=r.mode==="time",n=s?r.clock:t.start;_e.style.left=a(n);let c=(n-t.start)/e;_e.dataset.edge=c>.94?"end":c<.06?"start":"",$("#tl-clock").textContent=_t(n);let{seg:m}=gt(t,n);for(let h of zt.querySelectorAll(".node")){let v=+h.dataset.i;h.classList.toggle("is-past",s&&(v<m.i||v===m.i&&m.kind==="leg")),h.classList.toggle("is-now",s&&v===m.i&&m.kind==="stop")}zt.style.setProperty("--done",s?a(n):"0%"),J.classList.toggle("is-live",s),Z.setAttribute("aria-valuenow",String(Math.round(n)));let g=t.stops[m.i];Z.setAttribute("aria-valuetext",m.kind==="leg"?`${_t(n)}, ${g.name}\uC5D0\uC11C ${t.stops[m.i+1].name}(\uC73C)\uB85C ${g.leg&&g.leg.mode==="metro"?"\uB300\uC911\uAD50\uD1B5":"\uB3C4\uBCF4"} \uC774\uB3D9 \uC911`:`${_t(n)}, ${g.order}\uBC88\uC9F8 ${g.name}`)}function st(t,{snap:e=!1}={}){let a=K(r.day);r.mode==="extra"&&b.select&&b.select(null),r.mode="time",r.clock=Math.max(a.start,Math.min(a.end,t));let{seg:i,f:s}=gt(a,r.clock);r.place=i.kind==="stop"?a.stops[i.i].id:null,pt=!1,b.follow&&b.follow(i.kind,i.i,i.kind==="leg"?Ge(s):0,{offsetPx:mt(),snap:e}),Nt(),oe(),le()}function St(t){let e=K(r.day),a=Math.max(0,Math.min(e.stops.length-1,t));st(dt(e.stops[a].time))}function Te(t){let e=K(r.day),a=zt.getBoundingClientRect(),i=Math.max(0,Math.min(1,(t-a.left)/a.width)),s=e.start+i*(e.end-e.start);for(let n of e.stops){let c=a.left+(dt(n.time)-e.start)/(e.end-e.start)*a.width;Math.abs(c-t)<10&&(s=dt(n.time))}return s}var It=null;Z.addEventListener("pointerdown",t=>{t.button||(I(),It=t.pointerId,Z.setPointerCapture(t.pointerId),J.classList.add("is-scrubbing"),st(Te(t.clientX)))});Z.addEventListener("pointermove",t=>{It===t.pointerId&&st(Te(t.clientX))});var ze=t=>{It===t.pointerId&&(It=null,J.classList.remove("is-scrubbing"))};Z.addEventListener("pointerup",ze);Z.addEventListener("pointercancel",ze);Z.addEventListener("keydown",t=>{let e=K(r.day),a=r.mode==="time",i=a?r.clock:e.start,{seg:s}=gt(e,i),n=null;if((t.key==="ArrowRight"||t.key==="ArrowUp")&&(n=i+(t.shiftKey?30:5)),(t.key==="ArrowLeft"||t.key==="ArrowDown")&&(n=i-(t.shiftKey?30:5)),t.key==="PageDown"){t.preventDefault(),I(),St(a?s.i+1:0);return}if(t.key==="PageUp"){t.preventDefault(),I(),St(s.kind==="leg"||i>dt(e.stops[s.i].time)?s.i:s.i-1);return}if(t.key==="Home"&&(n=e.start),t.key==="End"&&(n=e.end),t.key===" "||t.key==="Enter"){t.preventDefault(),ce();return}n!=null&&(t.preventDefault(),I(),st(n))});var re=$("#tl-play");function De(t){if(!z.on)return;let e=z.last?Math.min(.1,(t-z.last)/1e3):0;z.last=t;let a=K(r.day),{seg:i}=gt(a,r.clock),s=r.clock+e*((i.t1-i.t0)/i.play);if(s>=a.end){st(a.end),I();return}st(s),z.raf=requestAnimationFrame(De)}function Ie(){let t=K(r.day);(r.mode!=="time"||r.clock>=t.end-.01)&&st(t.start),z.on=!0,z.last=0,J.classList.add("is-playing"),re.setAttribute("aria-label","\uC77C\uC2DC\uC815\uC9C0"),cancelAnimationFrame(z.raf),z.raf=requestAnimationFrame(De)}function I(){z.on&&(z.on=!1,cancelAnimationFrame(z.raf),J.classList.remove("is-playing"),re.setAttribute("aria-label","\uD558\uB8E8 \uC7AC\uC0DD"))}function ce(){z.on?I():Ie()}re.addEventListener("click",ce);var Lt=null;function ht(t,e){let a=$("#drawer-main");if(j.dataset.kind=t,t==="place"){let s=nt(e),n=at(s.day),c=Et(s.day),m=c.indexOf(s),g=c[m-1],h=c[m+1];j.dataset.day=s.day,$("#drawer-k").textContent=`${n.n}\uC77C\uCC28 ${n.short} \xB7 ${s.order}\uBC88\uC9F8 \xB7 ${s.time}`,$("#drawer-title").textContent=s.name,a.innerHTML=`
+      <p class="drawer-fr">${p(s.fr)}</p>
+      ${Be(s)}
+      <p class="detail-intro">${p(s.intro)}</p>
+      <section class="detail-section"><h3>\uCD94\uCC9C \uACBD\uD5D8</h3><ul>${s.exp.map(v=>`<li>${p(v)}</li>`).join("")}</ul></section>
+      <section class="detail-section"><h3>\uAD8C\uC7A5 \uCCB4\uB958 \uC2DC\uAC04</h3><p class="stay">${p(s.stay)}<small>\uCD94\uCC9C\uAC12</small></p></section>
+      <section class="detail-section"><h3>\uC774\uB3D9 \uCC38\uACE0</h3><p>${p(s.move)}</p>${s.leg?`<p class="leg-line">\uB2E4\uC74C \uC7A5\uC18C\uAE4C\uC9C0 ${aa(s.leg)}</p>`:""}</section>
+      <section class="detail-section"><h3>\uC6B4\uC601\uC2DC\uAC04\xB7\uC694\uAE08</h3>${Ee(s.info)}</section>
+      <div class="actions">
+        <a class="btn map" href="${p(s.map)}" target="_blank" rel="noopener">${T.map}\uC9C0\uB3C4\uC5D0\uC11C \uBCF4\uAE30<span class="sr-only"> (\uC0C8 \uCC3D, Google \uC9C0\uB3C4)</span></a>
+      </div>
+      <div class="actions pager">
+        <button class="btn" type="button" data-more="${g?g.id:""}" ${g?"":"disabled"}>${T.prev}${g?p(g.name):"\uC774\uC804 \uC7A5\uC18C \uC5C6\uC74C"}</button>
+        <button class="btn" type="button" data-more="${h?h.id:""}" ${h?"":"disabled"}>${h?p(h.name):"\uB2E4\uC74C \uC7A5\uC18C \uC5C6\uC74C"}${T.next}</button>
+      </div>`}else{let s=at(r.day);j.dataset.day=s.id,$("#drawer-k").textContent=`${s.n}\uC77C\uCC28 \xB7 ${s.date} ${s.weekday}\uC694\uC77C`,$("#drawer-title").textContent=s.title,a.innerHTML=`
+      <p class="detail-intro">${p(s.summary)}</p>
+      <section class="detail-section"><h3>\uC774\uB0A0 \uC21C\uC11C</h3>
+        <ol class="stops">${Et(s.id).map(n=>`<li class="stop" data-day="${n.day}" data-next="${n.leg?n.leg.mode:""}">
+          <button class="stop-btn" type="button" data-go="${n.id}"><span class="stop-n" aria-hidden="true">${n.order}</span><span class="stop-text"><small>${p(n.time)} \xB7 ${p(n.stay)}</small>${p(n.name)}</span></button>
+          ${n.leg?`<p class="stop-leg"><span class="leg-chip is-static" data-mode="${n.leg.mode}">${ie(n.leg)}</span><span class="sr-only">${p(Pe(n.leg))}</span></p>`:""}</li>`).join("")}</ol>
+      </section>
+      <section class="detail-section"><h3>\uCD9C\uBC1C</h3><p>${p(s.start)}</p></section>
+      <section class="detail-section"><h3>\uC2DD\uC0AC</h3><p>${p(s.meals)}</p></section>
+      <section class="detail-section"><h3>\uC774\uB0A0 \uB3D9\uC120 \uADFC\uCC98 \uCD94\uCC9C \uC7A5\uC18C</h3>
+        <ul class="near-list">${na(s.id).map(n=>`<li><button class="near" type="button" data-go="${n.id}" data-cat="${n.cat}">${T[n.cat]}<span>${p(n.name)}<small>${kt[n.cat]}, ${p(n.near.name)}\uC5D0\uC11C \uC57D ${n.nearM}m</small></span></button></li>`).join("")}</ul>
+      </section>
+      <section class="detail-section"><h3>\uAD50\uD1B5\uAD8C</h3>${Ee($e)}</section>`}let i=j.hidden;i&&(Lt=document.activeElement),j.hidden=!1,Xt.hidden=!W.matches,document.body.classList.add("has-drawer"),$("#drawer-body").scrollTop=0,$("#drawer-title").focus({preventScroll:!0}),i&&!W.matches&&requestAnimationFrame(()=>de(!0))}function yt(){j.hidden||(j.hidden=!0,Xt.hidden=!0,document.body.classList.remove("has-drawer"),Lt&&Lt.isConnected&&Lt.focus({preventScroll:!0}),Lt=null,W.matches||requestAnimationFrame(()=>de(!0)))}$("#drawer-x").addEventListener("click",yt);Xt.addEventListener("click",yt);$("#drawer-body").addEventListener("click",t=>{let e=t.target.closest("[data-more]");if(e&&e.dataset.more){it(e.dataset.more),ht("place",e.dataset.more);return}let a=t.target.closest("[data-go]");a&&a.dataset.go&&(W.matches&&yt(),it(a.dataset.go))});{let t=$("#drawer-head"),e=null;t.addEventListener("pointerdown",i=>{!W.matches||i.target.closest("button")||(e={y:i.clientY},t.setPointerCapture(i.pointerId),j.classList.add("is-dragging"))}),t.addEventListener("pointermove",i=>{e&&(j.style.transform=`translateY(${Math.max(0,i.clientY-e.y)}px)`)});let a=i=>{if(!e)return;let s=i.clientY-e.y;e=null,j.classList.remove("is-dragging"),j.style.transform="",s>90&&yt()};t.addEventListener("pointerup",a),t.addEventListener("pointercancel",a)}function le(){for(let e of Ht.querySelectorAll(".day-tab")){let a=e.dataset.day===r.day;e.setAttribute("aria-selected",String(a)),e.tabIndex=a?0:-1}for(let[e,a]of ee){let i=nt(e);a.classList.toggle("is-other",!!i&&i.day!==r.day),a.classList.toggle("is-active",e===r.place),e===r.place?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")}Wt();let t=r.place?`#${r.place}`:`#${r.day}`;location.hash!==t&&history.replaceState(null,"",t)}function vt(t,{fly:e=!0}={}){at(t)&&(I(),r.mode==="extra"&&b.select&&b.select(null),r.day=t,r.place=null,r.mode="day",b.setDay(t),b.hideTraveler&&b.hideTraveler(),Nt(),oe(),le(),!j.hidden&&j.dataset.kind==="plan"&&ht("plan"),e&&(pt=!1,b.fitDay(t,{offsetPx:mt()})))}function it(t){let e=nt(t),a=lt(t);if(!(!e&&!a)){if(I(),e){e.day!==r.day&&vt(e.day,{fly:!1}),St(K(e.day).stops.indexOf(e)),!j.hidden&&j.dataset.kind==="place"&&ht("place",e.id);return}r.cats[a.cat]||(r.cats[a.cat]=!0,ae.querySelector(`[data-cat="${a.cat}"]`).setAttribute("aria-pressed","true")),b.hideTraveler&&b.hideTraveler(),r.mode="extra",r.place=t,oe(),Nt(),le(),pt=!1,b.select(t,{offsetPx:mt()})}}function He(){I(),pt=!1,b.overview({offsetPx:mt()})}function de(t){pt&&!t||z.on||(r.mode==="time"?st(r.clock):r.mode==="extra"?b.select(r.place,{offsetPx:mt()}):b.fitDay(r.day,{offsetPx:mt()}))}{let t=0,e=C.clientWidth+"x"+C.clientHeight;new ResizeObserver(()=>{let a=C.clientWidth+"x"+C.clientHeight;a!==e&&(e=a,clearTimeout(t),t=setTimeout(()=>de(),180))}).observe(C)}W.addEventListener("change",()=>{j.hidden||(Xt.hidden=!W.matches)});document.addEventListener("keydown",t=>{if(t.defaultPrevented||t.altKey||t.ctrlKey||t.metaKey)return;let e=t.target instanceof Element?t.target:document.body;if(t.key==="Escape"){if(!Yt.hidden){se(!1),ne.focus();return}if(!j.hidden){yt();return}if(z.on){I();return}He();return}if(!e.closest('input, textarea, select, [contenteditable], button, a, [role="slider"], [role="tab"]')){if(t.key===" "){t.preventDefault(),ce();return}if(t.key==="ArrowRight"||t.key==="ArrowLeft"){let a=K(r.day),i=r.mode==="time"?gt(a,r.clock).seg.i:-1;I(),St(t.key==="ArrowRight"?i+1:Math.max(0,i-1)),t.preventDefault()}O[+t.key-1]&&vt(O[+t.key-1].id)}});var xt=location.hash.slice(1);b.setDay(r.day);nt(xt)||lt(xt)?(Nt(),it(xt)):(vt(at(xt)?xt:"d1",{fly:!1}),b.fitDay(r.day,{offsetPx:mt()}));document.body.dataset.ready=ct?"flat":"3d";b.intro&&(C.classList.add("is-intro"),b.intro(()=>C.classList.remove("is-intro")));window.addEventListener("hashchange",()=>{let t=location.hash.slice(1);(nt(t)||lt(t))&&t!==r.place?it(t):at(t)&&(t!==r.day||r.place)&&vt(t)});function sa(t,{onUserMove:e}={}){let a=be,i=a.maxX-a.minX,s=a.maxZ-a.minZ,n=20,c=document.createElement("div");c.className="flat-map",c.setAttribute("aria-hidden","true");let m=document.createElement("canvas");m.className="flat-img";let g=m.getContext("2d",{alpha:!1}),h=512,v=[512,1024,2048,4096],x=new Map,B=(o,l,d)=>{let u=o+"/"+l+"_"+d,y=x.get(u);return y||(y=new Image,y.decoding="async",y.ok=!1,y.onload=()=>{y.ok=!0,me()},y.src=`img/tiles/${o}/${l}_${d}.jpg`,x.set(u,y)),y},F=document.createElementNS("http://www.w3.org/2000/svg","svg");F.setAttribute("class","flat-svg"),F.setAttribute("preserveAspectRatio","none"),F.innerHTML='<g id="flat-route"></g><circle id="flat-me" r="0.32" vector-effect="non-scaling-stroke" style="display:none"/>',c.append(m,F),t.prepend(c);let R=F.querySelector("#flat-route"),w=F.querySelector("#flat-me"),Ct=[],pe=()=>Ct.forEach(o=>o()),k=1,E=0,A=0,jt=0,bt=[],Q=()=>[c.clientWidth||1,c.clientHeight||1],Rt=()=>{let[o,l]=Q();return Math.max(o/(i*n),l/(s*n))},Zt=()=>{let[o,l]=Q();return Math.min(o/(i*n),l/(s*n))*.96},Pt=o=>Math.max(Zt(),Math.min(3,o)),ut=()=>{let[o,l]=Q(),d=i*n*k,u=s*n*k;E=d<=o?(o-d)/2:Math.min(0,Math.max(o-d,E)),A=u<=l?(l-u)/2:Math.min(0,Math.max(l-u,A)),F.setAttribute("viewBox",`${a.minX-E/(n*k)} ${a.minZ-A/(n*k)} ${o/(n*k)} ${l/(n*k)}`),me(),pe()},Kt=0;function me(){Kt||(Kt=requestAnimationFrame(()=>{Kt=0;let[o,l]=Q(),d=Math.min(devicePixelRatio||1,2);(m.width!==Math.round(o*d)||m.height!==Math.round(l*d))&&(m.width=Math.round(o*d),m.height=Math.round(l*d)),g.setTransform(d,0,0,d,0,0),g.fillStyle="#b9c7d6",g.fillRect(0,0,o,l);let u=i*n*k,y=s*n*k,f=v.findIndex(L=>L>=u*d);f<0&&(f=v.length-1);let M=(L,q,tt,Mt)=>{let he=v[L],oa=Math.round(he*s/i),et=u/he,ge=B(L,q,tt);if(ge.ok)return g.drawImage(ge,E+q*h*et,A+tt*h*et,h*et+.5,h*et+.5),!0;if(Mt&&L>0){let ra=u/v[L-1],Oe=Math.floor(q/2),We=Math.floor(tt/2),Gt=x.get(L-1+"/"+Oe+"_"+We);if(Gt&&Gt.ok){let Xe=q%2*256,Ne=tt%2*256;g.drawImage(Gt,Xe,Ne,256,256,E+q*h*et,A+tt*h*et,h*et+.5,h*et+.5)}}return!1};B(0,0,0);let _=v[f],H=Math.round(_*s/i),D=u/_,X=Math.max(0,Math.floor(-E/(h*D))),N=Math.min(Math.ceil(_/h)-1,Math.floor((o-E)/(h*D))),S=Math.max(0,Math.floor(-A/(h*D))),ft=Math.min(Math.ceil(H/h)-1,Math.floor((l-A)/(h*D)));g.save(),g.beginPath(),g.rect(E,A,u,y),g.clip();let ot=x.get("0/0_0");ot&&ot.ok&&g.drawImage(ot,E,A,u,u);for(let L=S;L<=ft;L++)for(let q=X;q<=N;q++)M(f,q,L,!0);if(g.restore(),x.size>120){for(let[L,q]of x)if(!L.startsWith(f+"/")&&!L.startsWith("0/")&&(q.src="",x.delete(L)),x.size<=80)break}}))}let Vt=(o,l)=>[E+(o-a.minX)*n*k,A+(l-a.minZ)*n*k];function Bt(o,l,d,u,y){let[f,M]=Q(),_=u||[0,0],H=Pt(d),D=f/2+_[0]-(o-a.minX)*n*H,X=M/2-_[1]-(l-a.minZ)*n*H;if(cancelAnimationFrame(jt),y||matchMedia("(prefers-reduced-motion: reduce)").matches){k=H,E=D,A=X,ut();return}let N=k,S=E,ft=A,ot=performance.now(),L=q=>{let tt=Math.min(1,(q-ot)/450),Mt=1-Math.pow(1-tt,3);k=N+(H-N)*Mt,E=S+(D-S)*Mt,A=ft+(X-ft)*Mt,ut(),tt<1&&(jt=requestAnimationFrame(L))};jt=requestAnimationFrame(L)}function qe(o,l,d,u,y){let[f,M]=Q(),_=y||[0,0],H=Math.max(80,f-Math.abs(_[0])*2-40),D=Math.max(80,M-Math.abs(_[1])*2-60),X=Math.min(H/((d-o+2)*n),D/((u-l+2)*n));Bt((o+d)/2,(l+u)/2,X,y)}let wt=new Map,V=null;c.addEventListener("pointerdown",o=>{c.setPointerCapture(o.pointerId),wt.set(o.pointerId,[o.clientX,o.clientY]),V=null,cancelAnimationFrame(jt)}),c.addEventListener("pointermove",o=>{if(!wt.has(o.pointerId))return;wt.set(o.pointerId,[o.clientX,o.clientY]);let l=c.getBoundingClientRect(),d=[...wt.values()],u=d.reduce((M,_)=>M+_[0],0)/d.length-l.left,y=d.reduce((M,_)=>M+_[1],0)/d.length-l.top,f=d.length>1?Math.hypot(d[0][0]-d[1][0],d[0][1]-d[1][1]):0;if(V&&V.n===d.length){let M=1;f&&V.dist&&(M=Pt(k*f/V.dist)/k),E=u-(V.cx-E)*M,A=y-(V.cy-A)*M,k*=M,ut(),e&&e()}V={n:d.length,cx:u,cy:y,dist:f}});let ue=o=>{wt.delete(o.pointerId),V=null};c.addEventListener("pointerup",ue),c.addEventListener("pointercancel",ue),c.addEventListener("wheel",o=>{o.preventDefault();let l=c.getBoundingClientRect(),d=o.clientX-l.left,u=o.clientY-l.top,y=Pt(k*Math.exp(-o.deltaY*.0015))/k;E=d-(d-E)*y,A=u-(u-A)*y,k*=y,ut(),e&&e()},{passive:!1}),new ResizeObserver(()=>{(!k||k<Zt())&&(k=Rt()),ut()}).observe(c);function Ye(o,l){if(o.leg&&o.leg.mode==="metro"){let[u,y]=o.pos,[f,M]=l.pos,_=Math.hypot(f-u,M-y),H=(u+f)/2,D=(y+M)/2-Math.min(6,1+_*.18),X=[];for(let N=0;N<=24;N++){let S=N/24;X.push([(1-S)*(1-S)*u+2*(1-S)*S*H+S*S*f,(1-S)*(1-S)*y+2*(1-S)*S*D+S*S*M])}return X}let d=we[`${o.id}>${l.id}`];return[o.pos,...d?d.map(u=>ve(u[0],u[1])):[],l.pos]}let fe=(o,l)=>{let d=0,u=[];for(let f=1;f<o.length;f++){let M=Math.hypot(o[f][0]-o[f-1][0],o[f][1]-o[f-1][1]);u.push(M),d+=M}let y=l*d;for(let f=0;f<u.length;f++){if(y<=u[f]||f===u.length-1){let M=u[f]?Math.min(1,y/u[f]):0;return[o[f][0]+(o[f+1][0]-o[f][0])*M,o[f][1]+(o[f+1][1]-o[f][1])*M]}y-=u[f]}return o[o.length-1]},Ft=[];return{project(o){let l=nt(o)||lt(o);return Vt(l.pos[0],l.pos[1])},zoom(){return k/Rt()*1.3},legPoints(){return bt.map(({from:o,pp:l})=>{let[d,u]=fe(l,.5),[y,f]=Vt(d,u);return{from:o,x:y,y:f}})},onRender(o){Ct.push(o),requestAnimationFrame(o)},setDay(o){Ft=Et(o),R.dataset.day=o,w.dataset.day=o,bt=Ft.slice(0,-1).map((l,d)=>({from:l.id,mode:l.leg&&l.leg.mode==="metro"?"metro":"walk",pp:Ye(l,Ft[d+1])})),R.innerHTML=bt.map(l=>`<polyline class="flat-${l.mode}-case" points="${l.pp.map(d=>d.join(",")).join(" ")}" vector-effect="non-scaling-stroke"/><polyline class="flat-${l.mode}" points="${l.pp.map(d=>d.join(",")).join(" ")}" vector-effect="non-scaling-stroke"/>`).join(""),pe()},follow(o,l,d,{offsetPx:u,snap:y}={}){let f=Ft[l];if(!f)return;let M,_;o==="leg"&&bt[l]?[M,_]=fe(bt[l].pp,d):[M,_]=f.pos,w.style.display="",w.setAttribute("cx",M),w.setAttribute("cy",_);let[H,D]=Vt(M,_),[X,N]=Q(),S=c.getBoundingClientRect().top,ft=(W.matches?["#card","#dock"]:["#dock"]).map(L=>document.querySelector(L)).filter(L=>L&&L.offsetParent).map(L=>L.getBoundingClientRect().top-S),ot=Math.min(N,...ft)-50;(y||H<40||H>X-40||D<90||D>ot)&&Bt(M,_,Math.max(k,Rt()*2),u,!y)},hideTraveler(){w.style.display="none"},select(o,{offsetPx:l}={}){let d=nt(o)||lt(o);d&&Bt(d.pos[0],d.pos[1],Math.max(k,Rt()*2.2),l)},fitDay(o,{offsetPx:l}={}){let d=Et(o),u=d.map(f=>f.pos[0]),y=d.map(f=>f.pos[1]);qe(Math.min(...u),Math.min(...y),Math.max(...u),Math.max(...y),l)},overview(){Bt((a.minX+a.maxX)/2,(a.minZ+a.maxZ)/2,Zt())},zoomBy(o){let[l,d]=Q(),u=Pt(k*o)/k;E=l/2-(l/2-E)*u,A=d/2-(d/2-A)*u,k*=u,ut()}}}var ia=["arc","eiffel","louvre","nd","sc"];document.addEventListener("hairline-pick",t=>{let e=ia[t.detail];e&&(W.matches&&yt(),it(e))});
+
+</script>
+<script>
+
+</script>
+</body>
+</html>

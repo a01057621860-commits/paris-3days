@@ -202,6 +202,12 @@ html.js body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 }
 .hud > * { pointer-events: auto; }
 .brand { display: grid; gap: 0; padding-top: 2px; pointer-events: none; }
+.brand-wrap { display: grid; gap: 8px; justify-items: start; }
+.city-switch { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgb(250 251 250 / 0.82); box-shadow: 0 1px 2px rgb(23 32 42 / 0.08), 0 4px 12px rgb(23 32 42 / 0.1); }
+.city-switch a { padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-2); text-decoration: none; min-height: 28px; display: inline-flex; align-items: center; }
+.city-switch a:hover { color: var(--ink); background: var(--paper-2); }
+.city-switch a[aria-current="page"] { background: var(--ink); color: #fff; }
+.city-switch a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .brand-title {
   font-family: var(--font-display);
   font-weight: 600;
@@ -1016,9 +1022,12 @@ html.js body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   </section>
 
   <header class="hud" id="hud">
-    <div class="brand" aria-hidden="true">
-      <p class="brand-title">파리, 3일</p>
-      <p class="brand-sub">2027년 1월 12–14일 · 미니어처 동선</p>
+    <div class="brand-wrap">
+      <div class="brand" aria-hidden="true">
+        <p class="brand-title">파리, 3일</p>
+        <p class="brand-sub">2027년 1월 12–14일 · 미니어처 동선</p>
+      </div>
+      <nav class="city-switch" aria-label="도시 바꾸기"><a href="./" aria-current="page">파리</a><a href="rome/">로마</a></nav>
     </div>
     <nav class="hud-tools" aria-label="지도 도구">
       <button class="hb hb-label" type="button" id="btn-plan" aria-haspopup="dialog" aria-controls="drawer">
