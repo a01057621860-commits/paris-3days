@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>여행 준비 노트 · 파리 & 로마</title>
+<meta name="theme-color" content="#eceff1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-kr@5/600.css" media="print" onload="this.media='all'">
+<style>
+:root {
+  color-scheme: light;
+  --font-body: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-display: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", serif;
+  --paper: #eceff1; --paper-2: #e2e6e9; --surface: #fafbfa;
+  --ink: #17202a; --ink-2: #47515b; --ink-3: #66707a;
+  --line: #d3d9de; --line-strong: #aeb7bf; --focus: #24467e;
+  --fr: #2563eb; --ch: #d12f46; --it: #2f6248; --note-bg: #f6ecda; --note-ink: #845315;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; font: 15px/1.65 var(--font-body); color: var(--ink); background: var(--paper); -webkit-text-size-adjust: 100%; }
+a { color: var(--focus); text-underline-offset: 2px; word-break: break-all; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px max(16px, env(safe-area-inset-left)); background: rgb(236 239 241 / 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top h1 { margin: 0; font: 600 18px/1.2 var(--font-display); flex: 1; }
+.pill { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface); box-shadow: 0 1px 2px rgb(23 32 42 / 0.08); }
+.pill a { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-2); text-decoration: none; min-height: 30px; display: inline-flex; align-items: center; }
+.pill a:hover { background: var(--paper-2); color: var(--ink); }
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
+.toc { position: sticky; top: 76px; align-self: start; }
+.toc p { margin: 0 0 6px; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.toc ol { list-style: none; margin: 0 0 14px; padding: 0; }
+.toc a { display: block; padding: 5px 10px; border-radius: 8px; color: var(--ink-2); text-decoration: none; font-size: 14px; }
+.toc a:hover, .toc a.on { background: var(--surface); color: var(--ink); }
+.toc a.on { font-weight: 600; box-shadow: inset 3px 0 0 var(--ink); }
+.tools { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--ink-3); }
+main { min-width: 0; }
+.intro { margin: 0 0 24px; color: var(--ink-2); }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; margin-bottom: 22px; }
+section.card > h2 { margin: 0 0 4px; font: 600 22px/1.3 var(--font-display); display: flex; align-items: center; gap: 10px; }
+.tag { font: 600 11px/1 var(--font-body); padding: 4px 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); }
+.tag.src { background: #e5edfd; color: #1d4fb8; }
+.tag.new { background: var(--note-bg); color: var(--note-ink); }
+.sub { margin: 0 0 16px; color: var(--ink-3); font-size: 13px; }
+h3 { margin: 22px 0 10px; padding: 6px 10px; border-radius: 6px; background: #efeeec; font-size: 15px; }
+h4 { margin: 16px 0 8px; font-size: 15px; }
+ul.b { margin: 0 0 8px; padding-left: 22px; }
+ul.b li { margin: 2px 0; }
+.tbl { overflow-x: auto; margin: 4px 0 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: #f3f4f4; font-weight: 600; }
+td.k { font-weight: 600; white-space: nowrap; width: 1%; }
+.info-tbl td:first-child { width: 120px; font-weight: 600; }
+.note { padding: 12px 14px; border-radius: 10px; background: var(--note-bg); color: var(--note-ink); font-size: 14px; margin: 8px 0 14px; }
+.callout { padding: 12px 14px; border-radius: 10px; background: #f3f2ef; font-weight: 600; margin: 4px 0 14px; }
+.flag { width: 6px; height: 22px; border-radius: 3px; display: inline-block; }
+/* editable */
+textarea, input, select { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 9px; width: 100%; min-width: 0; }
+textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+textarea.big { min-height: 220px; }
+.ed td { padding: 4px; }
+.ed td input, .ed td select, .ed td textarea { border-color: transparent; background: transparent; border-radius: 6px; }
+.ed td input:hover, .ed td textarea:hover { border-color: var(--line); }
+.ed td input:focus, .ed td textarea:focus, .ed td select:focus { border-color: var(--focus); background: #fff; outline: none; }
+.ed td textarea { min-height: 40px; }
+.ed td.chk { width: 44px; text-align: center; vertical-align: middle; }
+.ed td.chk input { width: 18px; height: 18px; accent-color: var(--it); }
+.ed td.del { width: 40px; text-align: center; vertical-align: middle; }
+.ed tr.done input[type=text] { text-decoration: line-through; color: var(--ink-3); }
+button { font: inherit; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; min-height: 34px; }
+.btn:hover { background: var(--paper-2); }
+.x { border: 0; background: none; color: var(--ink-3); width: 30px; height: 30px; border-radius: 6px; font-size: 18px; line-height: 1; }
+.x:hover { background: #fde8eb; color: #b0243a; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
+.sum { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 12px 0 4px; padding: 12px 14px; border-radius: 10px; background: #f3f4f4; font-size: 14px; }
+.sum b { font-size: 16px; }
+.sum label { display: inline-flex; align-items: center; gap: 6px; }
+.sum input { width: 90px; padding: 4px 6px; }
+.saved { font-size: 12px; color: var(--ink-3); min-height: 18px; }
+/* restaurants */
+.rest { border-top: 1px solid var(--line); padding: 16px 0 8px; }
+.rest:first-of-type { border-top: 0; }
+.rest h4 { margin: 0 0 4px; font: 600 19px/1.35 var(--font-display); }
+.rest .city { font: 600 11px/1 var(--font-body); padding: 3px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 3px; }
+.rest .city.p { background: #e5edfd; color: #1d4fb8; }
+.rest .city.r { background: #e3eee7; color: var(--it); }
+.rest p { margin: 2px 0 8px; }
+.rest details { margin: 4px 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.rest summary { padding: 8px 12px; font-weight: 600; cursor: pointer; }
+.rest details textarea { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; min-height: 80px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 60px; gap: 12px; }
+  .toc { position: static; min-width: 0; }
+  .toc ol { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; }
+  .toc a { white-space: nowrap; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+  .toc a.on { box-shadow: none; background: var(--ink); color: #fff; }
+  .toc > p { display: none; }
+  .tools { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  section.card { padding: 16px 14px; border-radius: 12px; }
+  .top h1 { font-size: 16px; }
+  /* 편집 표는 휴대폰에서 카드처럼 쌓기 */
+  table.ed, table.ed tbody, table.ed tr, table.ed td { display: block; width: 100%; }
+  table.ed thead { display: none; }
+  table.ed tr { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; padding: 6px; background: #fff; position: relative; }
+  table.ed td { border: 0; padding: 2px 4px; }
+  table.ed td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; color: var(--ink-3); font-weight: 600; padding: 2px 9px 0; }
+  table.ed td.del { position: absolute; top: 4px; right: 4px; width: auto; }
+  table.ed td.chk { text-align: left; width: auto; }
+}
+@media print { .top, .toc, .row-actions, .x, .tools { display: none !important; } .layout { display: block; } section.card { break-inside: avoid-page; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>여행 준비 노트</h1>
+  <nav class="pill" aria-label="지도로 돌아가기"><a href="../">파리 지도</a><a href="../rome/">로마 지도</a></nav>
+</header>
+<div class="layout">
+  <aside class="toc">
+    <p>준비</p>
+    <ol id="toc-plan"></ol>
+    <p>기초 정보 · 식당</p>
+    <ol id="toc-info"></ol>
+    <div class="tools">
+      <span class="saved" id="saved" role="status" aria-live="polite">입력한 내용은 이 기기에 자동 저장돼요.</span>
+      <button class="btn" type="button" id="exp">백업 파일 받기</button>
+      <button class="btn" type="button" id="imp">백업 불러오기</button>
+      <input type="file" id="impf" accept="application/json" hidden>
+    </div>
+  </aside>
+  <main id="main">
+    <p class="intro">조별 노션 페이지의 항목 구성을 참고한 준비 노트예요. 빈칸은 직접 채우면 이 기기 브라우저에 자동 저장되고, 다른 기기로 옮길 땐 왼쪽(휴대폰은 위쪽)의 백업 파일을 쓰면 돼요. 국가별 기초 정보와 식당은 노션 내용을 그대로 옮겼어요.</p>
+  </main>
+</div>
+<script>
+(() => {
+'use strict';
+const KEY = 'trip-notes-v1';
+let store = null; try { store = window.localStorage; store.setItem('_t', '1'); store.removeItem('_t'); } catch { store = null; }
+let S = {}; try { S = JSON.parse((store && store.getItem(KEY)) || '{}') || {}; } catch { S = {}; }
+const savedEl = document.getElementById('saved');
+let tm = 0;
+const save = () => {
+  clearTimeout(tm);
+  tm = setTimeout(() => {
+    if (!store) { savedEl.textContent = '이 브라우저는 저장이 막혀 있어요. 백업 파일로 보관하세요.'; return; }
+    try { store.setItem(KEY, JSON.stringify(S)); const d = new Date(); savedEl.textContent = `저장됨 · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+    catch { savedEl.textContent = '저장하지 못했어요. 백업 파일을 받아 두세요.'; }
+  }, 300);
+};
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const h = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else e.setAttribute(k, v); } if (html) e.innerHTML = html; return e; };
+const main = document.getElementById('main');
+
+/* ---------- 편집 가능한 표 ---------- */
+// cols: [{k, l, type:'text'|'date'|'num'|'area'|'sel'|'chk', opts, w}]
+function edTable(id, cols, seed) {
+  if (!Array.isArray(S[id])) S[id] = seed.map((r) => ({...r}));
+  const wrap = h('div', {class: 'tbl'});
+  const tb = h('table', {class: 'ed'});
+  tb.innerHTML = `<thead><tr>${cols.map((c) => `<th${c.w ? ` style="width:${c.w}"` : ''}>${esc(c.type === 'chk' ? '✓' : c.l)}</th>`).join('')}<th aria-label="삭제"></th></tr></thead>`;
+  const body = h('tbody');
+  tb.append(body); wrap.append(tb);
+  const onChange = new Set();
+  const render = () => {
+    body.textContent = '';
+    S[id].forEach((row, i) => {
+      const tr = h('tr');
+      if (row.done) tr.classList.add('done');
+      for (const c of cols) {
+        const td = h('td', {'data-l': c.l});
+        let el;
+        if (c.type === 'chk') { td.className = 'chk'; el = h('input', {type: 'checkbox', 'aria-label': c.l}); el.checked = !!row[c.k]; }
+        else if (c.type === 'area') { el = h('textarea', {rows: '2', 'aria-label': c.l}); el.value = row[c.k] || ''; }
+        else if (c.type === 'sel') { el = h('select', {'aria-label': c.l}); el.innerHTML = c.opts.map((o) => `<option${o === row[c.k] ? ' selected' : ''}>${esc(o)}</option>`).join(''); }
+        else { el = h('input', {type: c.type === 'num' ? 'number' : c.type === 'date' ? 'date' : 'text', 'aria-label': c.l}); if (c.type === 'num') el.setAttribute('inputmode', 'decimal'); el.value = row[c.k] ?? ''; if (c.ph) el.placeholder = c.ph; }
+        el.addEventListener(c.type === 'chk' || c.type === 'sel' ? 'change' : 'input', () => {
+          row[c.k] = c.type === 'chk' ? el.checked : el.value;
+          if (c.type === 'chk') tr.classList.toggle('done', el.checked);
+          save(); onChange.forEach((f) => f());
+        });
+        td.append(el); tr.append(td);
+      }
+      const del = h('td', {class: 'del'});
+      const x = h('button', {class: 'x', type: 'button', 'aria-label': '이 줄 지우기', title: '이 줄 지우기'}, '×');
+      x.addEventListener('click', () => { S[id].splice(i, 1); save(); render(); onChange.forEach((f) => f()); });
+      del.append(x); tr.append(del); body.append(tr);
+    });
+  };
+  render();
+  const add = h('button', {class: 'btn', type: 'button'}, '+ 줄 추가');
+  add.addEventListener('click', () => { S[id].push({}); save(); render(); const last = body.lastElementChild; const f = last && last.querySelector('input:not([type=checkbox]),textarea,select'); if (f) f.focus(); });
+  const actions = h('div', {class: 'row-actions'}); actions.append(add);
+  return {wrap, actions, onChange, rows: () => S[id]};
+}
+function memo(id, ph, big) {
+  const t = h('textarea', {class: big ? 'big' : '', placeholder: ph, 'aria-label': ph});
+  t.value = S[id] || '';
+  t.addEventListener('input', () => { S[id] = t.value; save(); });
+  return t;
+}
+function card(id, title, tag, sub, toc) {
+  const s = h('section', {class: 'card', id, 'aria-labelledby': id + '-h'});
+  s.append(h('h2', {id: id + '-h'}, `${esc(title)}${tag ? ` <span class="tag ${tag[0]}">${esc(tag[1])}</span>` : ''}`));
+  if (sub) s.append(h('p', {class: 'sub'}, sub));
+  main.append(s);
+  document.getElementById(toc).append(h('li', {}, `<a href="#${id}">${esc(title)}</a>`));
+  return s;
+}
+
+/* ---------- 1. Brain Dump ---------- */
+{
+  const s = card('brain', 'Brain Dump', ['', '자유 메모'], '가고 싶은 곳, 먹고 싶은 것, 궁금한 점을 정리 없이 일단 적어 두는 칸이에요.', 'toc-plan');
+  s.append(memo('brain', '예) 몽마르트 언덕 야경 보기 · 젤라토 맛집 찾기 · 바티칸 복장 규정 확인', true));
+}
+
+/* ---------- 2. 호텔 & 교통 ---------- */
+{
+  const s = card('stay', '호텔 & 교통', ['', '직접 작성'], '숙소와 도시 간 이동, 공항 이동을 한곳에 모아 두세요.', 'toc-plan');
+  s.append(h('h3', {}, '숙소'));
+  const t1 = edTable('stays', [
+    {k: 'city', l: '도시', w: '90px'}, {k: 'name', l: '숙소 이름'}, {k: 'addr', l: '주소 · 가까운 역'},
+    {k: 'in', l: '체크인', type: 'date', w: '140px'}, {k: 'out', l: '체크아웃', type: 'date', w: '140px'}, {k: 'no', l: '예약번호', w: '120px'}, {k: 'memo', l: '메모'},
+  ], [{city: '파리'}, {city: '로마'}]);
+  s.append(t1.wrap, t1.actions);
+  s.append(h('h3', {}, '교통 (항공 · 기차 · 공항 이동)'));
+  const t2 = edTable('moves', [
+    {k: 'date', l: '날짜', type: 'date', w: '140px'}, {k: 'route', l: '구간', ph: '예) 인천 → 파리 CDG'}, {k: 'kind', l: '수단', type: 'sel', opts: ['항공', '기차', '버스', '택시', '지하철', '기타'], w: '96px'},
+    {k: 'time', l: '출발 → 도착', w: '130px'}, {k: 'no', l: '편명 · 예약번호', w: '140px'}, {k: 'memo', l: '메모'},
+  ], [{route: '인천 → 파리', kind: '항공'}, {route: '파리 → 로마', kind: '항공'}, {route: '로마 → 인천', kind: '항공'}]);
+  s.append(t2.wrap, t2.actions);
+}
+
+/* ---------- 3. 공동 준비물 & 예약 ---------- */
+{
+  const s = card('prep', '공동 준비물 & 예약', ['', '직접 작성'], '조원끼리 나눠 챙길 물건과 미리 예약할 것들이에요. 기본 항목은 예시라 지우거나 바꿔도 돼요.', 'toc-plan');
+  s.append(h('h3', {}, '공동 준비물'));
+  const t1 = edTable('gear', [
+    {k: 'done', l: '완료', type: 'chk'}, {k: 'item', l: '준비물'}, {k: 'who', l: '담당', w: '110px'}, {k: 'memo', l: '메모'},
+  ], [
+    {item: '멀티 어댑터 (이탈리아 L형 대비)'}, {item: '보조배터리'}, {item: '상비약 (소화제 · 진통제 · 감기약 · 밴드)'},
+    {item: '휴대용 우산'}, {item: '소매치기 방지 크로스백 · 스프링 줄'}, {item: '물티슈 · 휴대용 휴지'}, {item: '유심 / eSIM'},
+  ]);
+  s.append(t1.wrap, t1.actions);
+  s.append(h('h3', {}, '예약할 것'));
+  const t2 = edTable('books', [
+    {k: 'done', l: '완료', type: 'chk'}, {k: 'item', l: '예약 항목'}, {k: 'date', l: '이용 날짜', type: 'date', w: '140px'},
+    {k: 'state', l: '상태', type: 'sel', opts: ['미정', '예약 필요', '예약 완료', '현장 구매'], w: '120px'}, {k: 'who', l: '담당', w: '100px'}, {k: 'memo', l: '메모 · 링크'},
+  ], [
+    {item: '루브르 박물관 시간 지정 입장', state: '예약 필요'}, {item: '에펠탑 전망대', state: '예약 필요'},
+    {item: '바티칸 투어 (바티칸 박물관 · 성 베드로 대성당)', state: '예약 필요'}, {item: '콜로세움 · 포로 로마노 입장권', state: '예약 필요'},
+    {item: '식당 예약 (아래 식당 목록 참고)', state: '미정'},
+  ]);
+  s.append(t2.wrap, t2.actions);
+}
+
+/* ---------- 4. 일정표 ---------- */
+{
+  const s = card('days', '일정표', ['', '직접 작성'], '날짜별로 오전 · 오후 · 저녁을 적어요. 지도 사이트의 동선은 <a href="../">파리 지도</a>와 <a href="../rome/">로마 지도</a>에서 볼 수 있어요.', 'toc-plan');
+  const t = edTable('days', [
+    {k: 'date', l: '날짜', type: 'date', w: '140px'}, {k: 'city', l: '도시', w: '80px'},
+    {k: 'am', l: '오전', type: 'area'}, {k: 'pm', l: '오후', type: 'area'}, {k: 'eve', l: '저녁', type: 'area'}, {k: 'memo', l: '메모', type: 'area'},
+  ], [
+    {date: '2027-01-12', city: '파리'}, {date: '2027-01-13', city: '파리', am: '', pm: '', eve: ''}, {date: '2027-01-14', city: '파리'},
+    {date: '2027-01-19', city: '로마'}, {date: '2027-01-20', city: '로마', am: '바티칸 투어'},
+  ]);
+  s.append(t.wrap, t.actions);
+}
+
+/* ---------- 5. 가계부 ---------- */
+{
+  const s = card('money', '가계부', ['', '직접 작성'], '쓴 돈을 적으면 통화별 합계와 원화 환산이 바로 나와요. 환율은 직접 고칠 수 있어요.', 'toc-plan');
+  const t = edTable('spend', [
+    {k: 'date', l: '날짜', type: 'date', w: '140px'}, {k: 'what', l: '내용'},
+    {k: 'cat', l: '분류', type: 'sel', opts: ['식비', '교통', '숙소', '입장료', '쇼핑', '기타'], w: '96px'},
+    {k: 'amt', l: '금액', type: 'num', w: '110px'}, {k: 'cur', l: '통화', type: 'sel', opts: ['EUR', 'CHF', 'KRW'], w: '84px'}, {k: 'who', l: '결제한 사람', w: '110px'},
+  ], []);
+  s.append(t.wrap, t.actions);
+  if (!S.rate) S.rate = {EUR: 1750, CHF: 1850};
+  const sum = h('div', {class: 'sum', role: 'status', 'aria-live': 'polite'});
+  const rates = h('div', {class: 'sum'});
+  for (const c of ['EUR', 'CHF']) {
+    const lab = h('label', {}, `1 ${c} =`);
+    const inp = h('input', {type: 'number', inputmode: 'decimal', 'aria-label': `${c} 환율`});
+    inp.value = S.rate[c];
+    inp.addEventListener('input', () => { S.rate[c] = Number(inp.value) || 0; save(); calc(); });
+    lab.append(inp, document.createTextNode('원'));
+    rates.append(lab);
+  }
+  const fmt = (n, d = 0) => n.toLocaleString('ko-KR', {maximumFractionDigits: d});
+  function calc() {
+    const tot = {EUR: 0, CHF: 0, KRW: 0}; const cats = {};
+    for (const r of t.rows()) { const a = Number(r.amt) || 0; const c = r.cur || 'EUR'; tot[c] += a; const w = a * (c === 'KRW' ? 1 : (S.rate[c] || 0)); cats[r.cat || '식비'] = (cats[r.cat || '식비'] || 0) + w; }
+    const krw = tot.KRW + tot.EUR * (S.rate.EUR || 0) + tot.CHF * (S.rate.CHF || 0);
+    sum.innerHTML = `<span>유로 <b>€${fmt(tot.EUR, 2)}</b></span>${tot.CHF ? `<span>스위스 프랑 <b>CHF ${fmt(tot.CHF, 2)}</b></span>` : ''}<span>원화 <b>${fmt(tot.KRW)}원</b></span><span>모두 원화로 <b>약 ${fmt(Math.round(krw))}원</b></span>` +
+      (Object.keys(cats).length ? `<span style="flex-basis:100%;color:var(--ink-3);font-size:13px">${Object.entries(cats).map(([k, v]) => `${esc(k)} ${fmt(Math.round(v))}원`).join(' · ')}</span>` : '');
+  }
+  t.onChange.add(calc); calc();
+  s.append(sum, rates);
+  s.append(h('p', {class: 'sub', style: 'margin-top:8px'}, '기본 환율 1유로 1,750원은 노션 식당 페이지의 기준을 따랐어요. 스위스 프랑 환율은 임시값이라 실제 환율로 고쳐 주세요.'));
+}
+
+/* ---------- 6. 필수 서류 모음 ---------- */
+{
+  const s = card('docs', '필수 서류 모음', ['', '직접 작성'], '챙겼는지 체크하고, 실물과 사본을 어디에 두었는지 적어 두세요. 여권 사본은 휴대폰과 클라우드에 따로 보관하는 걸 추천해요.', 'toc-plan');
+  const t = edTable('docs', [
+    {k: 'done', l: '챙김', type: 'chk'}, {k: 'item', l: '서류'}, {k: 'where', l: '보관 위치 (실물 · 사본)'}, {k: 'memo', l: '메모'},
+  ], [
+    {item: '여권 (유효기간 6개월 이상 남았는지)'}, {item: '여권 사본 · 여권 사진 2장'}, {item: '항공권 e-티켓'}, {item: '숙소 예약 확인서'},
+    {item: '여행자 보험 증서'}, {item: '해외 결제 카드 2장 이상 (분실 대비)'}, {item: '바티칸 투어 · 박물관 예약 바우처'},
+    {item: '국제학생증 (해당 시, 박물관 할인)'}, {item: 'ETIAS(유럽 여행 허가) 시행 여부 출발 전 확인'},
+  ]);
+  s.append(t.wrap, t.actions);
+}
+
+/* ---------- 국가 기초 정보: 노션 원문 그대로 ---------- */
+const ul = (items) => `<ul class="b">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+const infoTable = (rows) => `<div class="tbl"><table class="info-tbl"><thead><tr><th>구분</th><th>내용 및 주의사항</th></tr></thead><tbody>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v.map((x) => `• ${x}`).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`;
+const phrases = (lang, rows) => `<div class="tbl"><table><thead><tr><th>상황/의미</th><th>${lang}</th><th>한국어 발음 (비슷하게)</th></tr></thead><tbody>${rows.map(([a, b, c]) => `<tr><td class="k">${a}</td><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>`;
+const FR_PHRASES = [
+  ['[필수] 안녕하세요 (낮)', 'Bonjour', '<b>봉쥬흐</b> (가장 중요!)'], ['[필수] 안녕하세요 (저녁)', 'Bonsoir', '<b>봉수아</b> (해 지면 사용)'],
+  ['[필수] 감사합니다', 'Merci (beaucoup)', '<b>멕시 (보꾸)</b>'], ['헤어질 때 인사', 'Au revoir', '<b>오흐부아</b>'],
+  ['부탁합니다 / 제발요', "S'il vous plaît", '<b>씰 부 쁠레</b> (영어의 Please)'], ['실례합니다 / 저기요', 'Excusez-moi', '<b>엑스큐제 무아</b> (길 물을 때, 부를 때)'],
+  ['죄송합니다', 'Pardon', '<b>빠흐동</b> (부딪혔을 때)'], ['네 / 아니요', 'Oui / Non', '<b>위 / 농</b>'],
+  ['영어 하시나요?', 'Parlez-vous anglais ?', '<b>빠흘레 부 엉글레?</b>'], ['이걸로 주세요', "Ça, s'il vous plaît", '<b>싸, 씰 부 쁠레</b> (메뉴판 가리키며)'],
+  ['계산서 주세요', "L'addition, s'il vous plaît", '<b>라디시옹, 씰 부 쁠레</b>'], ['물 (수돗물) 주세요', "Une carafe d'eau", '<b>윈 카라프 도</b> (무료 물)'],
+  ['화장실이 어디인가요?', 'Où sont les toilettes ?', '<b>우 쏭 레 뚜왈렛?</b>'], ['얼마인가요?', "C'est combien ?", '<b>쎄 꽁비앙?</b>'],
+];
+const EMBASSY_FR = ul(['<b>주소</b>: Rue Saint-Dominique, 75007 Paris, France', '<b>전화번호</b>: +33-1-47-53-01-01', '<a href="https://maps.app.goo.gl/GKj5DWYtzwB3v4x77" target="_blank" rel="noopener">https://maps.app.goo.gl/GKj5DWYtzwB3v4x77</a>']);
+const PARIS_TRANSIT = `<p>파리 대중교통.pdf <span class="sub">(노션 원본에 첨부된 PDF · 여기에는 옮기지 않았어요)</span></p>` +
+  ul(['<b>파리 도심 1존 위주</b>: 지하철(Metro), 버스', '<b>파리 도심 &amp; 외곽</b>: RER(Reseau Express Regional), 트랑지리엥(Transilien), 트램(Tram)']) +
+  `<p><b>나비고 이지 구매 가이드</b>: <a href="https://cafe.naver.com/momsolleh/807567" target="_blank" rel="noopener">https://cafe.naver.com/momsolleh/807567</a></p>`;
+const APPS_FR = `<div class="tbl"><table><tbody><tr><td class="k">필수 앱</td><td><b>Citymapper</b> (길찾기), <b>G7</b> (택시), <b>The Fork</b> (식당 예약)</td><td>• 구글맵보다 <b>Citymapper</b>가 파리 대중교통(지연, 파업 등) 정확도가 훨씬 높습니다.• 밤늦게 귀가할 땐 우버보다 <b>G7 택시</b>가 더 잘 잡히고 안전합니다.</td></tr></tbody></table></div>`;
+const srcTag = ['src', '노션 원문'];
+
+{
+  const s = card('fr', '프랑스 기초 정보', srcTag, '노션 「프랑스 기초 정보」 페이지를 그대로 옮겼어요. 지도 이미지와 PDF는 노션 원본에서 확인하세요.', 'toc-info');
+  s.insertAdjacentHTML('beforeend',
+    `<h3>비상연락망</h3>${ul(['<b>112</b> (범죄/응급 통합)', '<b>15</b> (구급차)'])}` +
+    `<h3>한국대사관</h3>${EMBASSY_FR}` +
+    `<h3>기본 정보</h3>` + infoTable([
+      ['기본 정보', ['<b>인구/면적:</b> 프랑스 6,700만 / 파리 220만 명.', '파리는 <b>서울의 1/6 크기</b>로 매우 작아 도보 여행에 적합.']],
+      ['전압/콘센트', ['<b>220V / 50Hz</b> (한국과 콘센트 모양 동일).']],
+      ['화폐/결제', ['<b>유로(€) 사용</b> (1유로 = 100센트).', '대부분 카드 결제 가능. 현금은 비상금/소액(시장, 화장실 등) 위주로 환전.', '<b>작은 단위 화폐</b>로 준비하는 것이 사용하기 편함.']],
+      ['식당 매너', ['입장 시 바로 앉지 말고 <b>직원 안내 기다리기</b> (재촉 금지).', '식사 시 음료나 와인을 곁들이는 것이 일반적.', '<b>무료 물:</b> "Une carafe d\'eau (윈 카라프 도)" = 수돗물(식수).', '<b>유료 물:</b> 에비앙, 산펠레그리노 등은 별도 주문 필요.']],
+      ['팁 문화', ['계산서에 봉사료(Service Compris)가 포함된 경우가 대부분.', '<b>의무 아님.</b> 서비스가 매우 만족스러웠다면 1~2유로 정도 남김.']],
+      ['층수 (RDC)', ['<b>한국의 1층 = 0층</b> (Rez-de-chaussée, RDC).', '한국의 2층이 파리의 1층임. 엘리베이터 버튼 \'0\'이 로비.']],
+      ['화장실', ['길거리 공중화장실은 유료가 많음 (동전 필요).', '식당, 카페, 미술관, 백화점 이용 시 <b>무조건 미리 다녀올 것</b>.']],
+      ['인사 (필수)', ['가게 입장/계산 시 점원과 눈 마주치며 "<b>봉쥬 (Bonjour)!</b>" 필수.', '인사를 안 하면 무례한 사람으로 오해받아 서비스를 못 받을 수 있음.']],
+      ['교통/지하철', ['지하철 문이 <b>수동</b>인 경우가 많음 (버튼 누르거나 레버 올려야 열림).']],
+      ['치안/소매치기', ['지하철 문 닫힐 때 스마트폰 날치기 주의 (문가에서 폰 사용 자제).', '서명 요청단, 야바위꾼, 실 팔찌 채워주는 사람 무시하고 지나갈 것.']],
+    ]) +
+    `<h3>파리 1존(1구~20구)</h3><p class="sub">노션 원본에는 1~20구 지도 이미지가 있어요.</p><h4>참고</h4>` +
+    ul(['우리 숙소는 1~20구에 속하지 않고, 동쪽에 붙어 있는 \'바뇰레(Bagnolet)에 위치.', '지하철 3호선 갈리에니(Gallieni) 역이 바로 근처에 있음']) +
+    `<div class="tbl"><table><thead><tr><th>구역</th><th>지역명(통칭)</th><th>특징</th><th>주요 명소</th></tr></thead><tbody>${[
+      ['1구', '루브르 (Louvre)', '관광 중심', '루브르 박물관, 튈르리 정원'], ['3, 4구', '마레 (Le Marais)', '트렌드 &amp; 쇼핑', '마레 지구, 노트르담 대성당, 퐁피두 센터'],
+      ['5구', '라틴 지구 (Latin)', '지성 &amp; 대학가', '팡테옹, 소르본 대학'], ['6구', '생제르맹 (Saint-Germain)', '낭만 &amp; 카페', '뤽상부르 공원, 카페 드 플로르'],
+      ['7구', '에펠탑 (Palais-Bourbon)', '랜드마크', '에펠탑, 오르세 미술관'], ['8구', '샹젤리제 (Élysée)', '럭셔리 &amp; 쇼핑', '샹젤리제 거리, 개선문'],
+      ['9구', '오페라 (Opéra)', '백화점 &amp; 공연', '오페라 가르니에, 라파예트/쁘랭땅 백화점'], ['18구', '몽마르트 (Montmartre)', '예술 &amp; 전망', '몽마르트 언덕, 사크레쾨르 대성당'],
+    ].map(([a, b, c, d]) => `<tr><td class="k">${a}</td><td><b>${b}</b></td><td>${c}</td><td>${d}</td></tr>`).join('')}</tbody></table></div>` +
+    ul(['밤 10시 이후에 들어올 때에는 지하철보다는 G7 택시나 우버를 이용해 숙소 로비 앞까지 가는 것이 좋음']) +
+    `<h3>필수 회화</h3>${phrases('프랑스어', FR_PHRASES)}` +
+    `<h3>주요 대중교통</h3><p class="sub">노션 원본에는 일드프랑스 대중교통 노선도 이미지가 있어요.</p>${PARIS_TRANSIT}${APPS_FR}` +
+    `<p><a href="https://youtu.be/wCSRt8OwxZA?si=YeIFSTwZTaRqDGqB" target="_blank" rel="noopener">https://youtu.be/wCSRt8OwxZA?si=YeIFSTwZTaRqDGqB</a></p><p>비스트로 식당 주문 꿀팁</p>`);
+}
+
+{
+  const s = card('ch', '스위스 기초 정보', srcTag, '노션 「스위스 기초 정보」 페이지를 그대로 옮겼어요. 비상연락망과 한국대사관 항목은 원본에도 프랑스(파리) 정보로 적혀 있어요.', 'toc-info');
+  s.insertAdjacentHTML('beforeend',
+    `<h3>비상연락망</h3>${ul(['<b>112</b> (범죄/응급 통합)', '<b>15</b> (구급차)'])}` +
+    `<h3>한국대사관</h3>${EMBASSY_FR}` +
+    `<h3>기본 정보</h3>` + infoTable([
+      ['기본 정보', ['<b>언어</b>: 제네바는 <b>프랑스어</b> 사용 (파리와 인사말 동일!).', '<b>국경</b>: 제네바(스위스) ↔ 샤모니(프랑스) 이동 시 국경을 넘음.', '<b>필수</b>: 버스 탑승 시 <b>여권 항시 소지</b> (불시 검문 있음).']],
+      ['전압/콘센트', ['<b>[주의]</b> 스위스는 230V지만 <b>플러그 모양이 다름 (3구 육각형)</b>.', '한국/프랑스 플러그가 안 들어가는 경우가 많음.']],
+      ['화폐/결제', ['<b>제네바: 스위스 프랑</b>(CHF) 사용. (유로 아님!)', '<b>샤모니:</b> 프랑스 땅이므로 <b>유로(€)</b> 사용.', '제네바 물가는 파리보다 훨씬 비쌈 (빅맥 세트 약 2만 원).', '카드 사용이 보편적이나, 두 나라 화폐가 다르니 결제 시 주의.']],
+      ['식당 매너', ['파리와 동일. 웨이터 부르지 말고 눈 마주칠 때까지 대기.', '<b>물</b>: 제네바 수돗물은 알프스 빙하수라 수질이 매우 좋음.', '식당 물값이 비싸니 텀블러에 식수대 물 담아 마시는 것 추천.']],
+      ['팁 문화', ['봉사료 포함되어 있어 의무 아님.', '파리처럼 잔돈을 안 받거나 소액(1~2프랑) 남기는 정도.']],
+      ['층수 (RDC)', ['여기도 유럽식. 0층(Rez-de-chaussée)이 로비(1층)임.', '제네바/샤모니 모두 동일.']],
+      ['화장실', ['제네바 역(Cornavin) 등 주요 시설 화장실은 유료가 많음.', '백화점(Manor 등)이나 식당 이용 시 미리 해결하는 것 추천.']],
+      ['인사 (필수)', ['제네바도 프랑스어권이라 "<b>봉쥬 (Bonjour)!</b>" 통함.', '상점 들어갈 때 인사하는 문화는 파리와 똑같이 중요함.']],
+      ['교통 (꿀팁)', ['<b>제네바 무료 교통</b>: 제네바 호텔/호스텔 투숙객에게 \'<b>Transport Card</b>\' 무료 제공.', '체크인 시 받으면 버스, 트램, 노란 보트(Mouettes)가 공짜.']],
+      ['치안/소매치기', ['파리보다는 안전하지만 <b>코르나뱅(Cornavin) 역</b> 주변 밤거리 주의.', '기차나 버스 짐 칸에 짐 실을 때 분실 주의.']],
+    ]) +
+    `<h3>필수 회화</h3>${phrases('프랑스어', FR_PHRASES)}` +
+    `<h3>주요 대중교통</h3>${PARIS_TRANSIT}${APPS_FR}`);
+}
+
+{
+  const s = card('it', '이탈리아 기초 정보', ['new', '새로 작성'], '노션에는 없는 항목이라 프랑스 기초 정보와 같은 형식으로 새로 만들었어요. 요금 · 운영 정보는 출발 전에 한 번 더 확인하세요. (2026년 12월 기준)', 'toc-info');
+  s.insertAdjacentHTML('beforeend',
+    `<h3>비상연락망</h3>${ul(['<b>112</b> (범죄/응급 통합)', '<b>118</b> (구급차)'])}` +
+    `<h3>한국대사관</h3>${ul(['<b>주소</b>: Via Barnaba Oriani 30, 00197 Roma, Italia', '<b>전화번호</b>: +39-06-802461', '<a href="https://www.google.com/maps/search/?api=1&amp;query=Via+Barnaba+Oriani+30+00197+Roma" target="_blank" rel="noopener">구글 지도에서 위치 보기</a>'])}` +
+    `<h3>기본 정보</h3>` + infoTable([
+      ['기본 정보', ['<b>인구:</b> 이탈리아 약 5,900만 / 로마 약 280만 명.', '로마 역사 지구는 걸어서 다닐 만하지만 돌길이 많아 <b>편한 신발</b> 필수.']],
+      ['전압/콘센트', ['<b>230V / 50Hz</b>. 대부분 한국 플러그 그대로 사용 가능.', '단, 일자형 <b>3구(L형)</b> 콘센트만 있는 곳도 있어 <b>멀티 어댑터</b> 챙기기.']],
+      ['화폐/결제', ['<b>유로(€) 사용</b> (프랑스와 동일).', '대부분 카드(컨택리스) 결제 가능. 작은 가게·화장실용 <b>동전</b> 조금 준비.']],
+      ['식당 매너', ['계산서에 <b>자릿세(Coperto)</b> 1인 1~3유로가 붙는 경우가 많음 (정상 요금).', '<b>물은 대부분 유료</b>: "Acqua naturale (아쿠아 나투랄레)" = 일반 생수, "frizzante (프리찬테)" = 탄산수.', '계산서는 <b>직접 요청</b>해야 가져다줌 ("Il conto, per favore").', '카푸치노 등 우유 커피는 주로 <b>아침</b>에 마시는 문화.']],
+      ['팁 문화', ['<b>의무 아님.</b> 자릿세나 봉사료(Servizio)가 이미 포함된 경우가 많음.', '만족스러웠다면 잔돈이나 1~2유로 정도 남김.']],
+      ['층수', ['<b>한국의 1층 = 0층</b> (Piano terra, 엘리베이터 버튼 \'T\' 또는 \'0\').', '한국의 2층이 이탈리아의 1층(Primo piano).']],
+      ['화장실', ['공중화장실이 적고 유료가 많음 (1유로 안팎).', '카페·식당·박물관 이용 시 <b>미리 다녀올 것</b>. 카페 화장실은 손님만 쓰게 하는 곳이 많음.']],
+      ['인사 (필수)', ['가게 들어갈 때 "<b>본조르노 (Buongiorno)!</b>", 저녁엔 "<b>부오나세라 (Buonasera)</b>".', '나올 때 "<b>그라치에, 아리베데르치</b>"로 인사하면 분위기가 좋아짐.']],
+      ['복장 (바티칸 · 성당)', ['바티칸·성 베드로 대성당·성당은 <b>어깨와 무릎을 가리는 옷</b> 필수 (민소매·짧은 반바지 입장 불가).', '겨울이라 문제는 적지만 모자는 실내에서 벗기.']],
+      ['교통/지하철', ['로마 메트로는 <b>A · B · C 3개 노선</b>뿐이라 버스·도보와 함께 이용.', '<b>BIT(100분권)</b> 1.5유로 (메트로는 1회만). 요금 인상 계획이 있어 현장 확인.', '개찰구에서 <b>컨택리스 카드 탭</b>으로 바로 탑승 가능 (Tap&amp;Go). 종이표는 탑승 전 개시(펀칭) 필수, 미개시 시 벌금.', '공항 열차(레오나르도 익스프레스)는 BIT로 탈 수 없음.']],
+      ['치안/소매치기', ['<b>테르미니역</b>, <b>64번 버스</b>(바티칸 노선), 트레비 분수·스페인 계단 인파 속 소매치기 주의.', '팔찌 채워주기, 장미 건네기, 서명 요청은 무시하고 지나갈 것.', '가방은 앞으로 메고, 메트로 문가에서 휴대폰 사용 자제.']],
+    ]) +
+    `<h3>로마 주요 지역</h3><div class="tbl"><table><thead><tr><th>지역</th><th>지역명(통칭)</th><th>특징</th><th>주요 명소</th></tr></thead><tbody>${[
+      ['역사 지구', '첸트로 스토리코 (Centro Storico)', '광장 &amp; 골목', '판테온, 나보나 광장, 트레비 분수'],
+      ['고대 로마', '콜로세오 · 몬티 (Monti)', '유적 &amp; 감성 골목', '콜로세움, 포로 로마노, 팔라티노 언덕'],
+      ['바티칸', '바티칸 시국 · 프라티 (Prati)', '교황청 &amp; 미술', '바티칸 박물관, 시스티나 성당, 성 베드로 대성당'],
+      ['스페인 광장', '트리덴테 (Tridente)', '명품 &amp; 쇼핑', '스페인 계단, 콘도티 거리, 포폴로 광장'],
+      ['강 건너', '트라스테베레 (Trastevere)', '맛집 &amp; 야경', '산타 마리아 인 트라스테베레 성당'],
+      ['교통 중심', '테르미니 (Esquilino)', '교통 허브', '테르미니역, 산타 마리아 마조레 대성당'],
+    ].map(([a, b, c, d]) => `<tr><td class="k">${a}</td><td><b>${b}</b></td><td>${c}</td><td>${d}</td></tr>`).join('')}</tbody></table></div>` +
+    ul(['밤늦게 숙소로 돌아갈 때에는 테르미니역 주변 골목을 피하고 택시(FreeNow · itTaxi 앱)를 이용하는 것이 좋음']) +
+    `<h3>필수 회화</h3>${phrases('이탈리아어', [
+      ['[필수] 안녕하세요 (낮)', 'Buongiorno', '<b>본조르노</b> (가장 중요!)'], ['[필수] 안녕하세요 (저녁)', 'Buonasera', '<b>부오나세라</b> (오후 늦게부터)'],
+      ['[필수] 감사합니다', 'Grazie (mille)', '<b>그라치에 (밀레)</b>'], ['헤어질 때 인사', 'Arrivederci', '<b>아리베데르치</b>'],
+      ['부탁합니다 / 제발요', 'Per favore', '<b>페르 파보레</b> (영어의 Please)'], ['실례합니다 / 저기요', 'Scusi', '<b>스쿠지</b> (길 물을 때, 부를 때)'],
+      ['죄송합니다', 'Mi scusi', '<b>미 스쿠지</b> (부딪혔을 때)'], ['네 / 아니요', 'Sì / No', '<b>씨 / 노</b>'],
+      ['영어 하시나요?', 'Parla inglese?', '<b>파를라 잉글레제?</b>'], ['이걸로 주세요', 'Questo, per favore', '<b>쿠에스토, 페르 파보레</b> (메뉴판 가리키며)'],
+      ['계산서 주세요', 'Il conto, per favore', '<b>일 콘토, 페르 파보레</b>'], ['물 (생수) 주세요', 'Acqua naturale, per favore', '<b>아쿠아 나투랄레, 페르 파보레</b> (유료)'],
+      ['화장실이 어디인가요?', "Dov'è il bagno?", '<b>도베 일 바뇨?</b>'], ['얼마인가요?', 'Quanto costa?', '<b>콴토 코스타?</b>'],
+    ])}` +
+    `<h3>주요 대중교통</h3>` + ul(['<b>로마 시내</b>: 메트로(A · B · C선), 버스, 트램 — 모두 같은 BIT 표로 이용 (ATAC 운영)', '<b>공항 ↔ 시내</b>: 피우미치노 공항 ↔ 테르미니역 레오나르도 익스프레스(별도 요금), 공항버스']) +
+    `<p><b>요금 · 표 안내 (ATAC 공식)</b>: <a href="https://www.atac.roma.it/en/tickets-and-passes/bit" target="_blank" rel="noopener">https://www.atac.roma.it/en/tickets-and-passes/bit</a></p>` +
+    `<div class="tbl"><table><tbody><tr><td class="k">필수 앱</td><td><b>Google 지도 · Moovit</b> (길찾기), <b>FreeNow · itTaxi</b> (택시), <b>TheFork</b> (식당 예약)</td><td>• 로마 버스는 배차가 들쭉날쭉해 <b>Moovit</b> 실시간 도착 정보가 유용합니다.• 로마 우버는 고급 차량 위주라 비싸서 <b>FreeNow · itTaxi</b>로 정식 택시를 부르는 편이 낫습니다.</td></tr></tbody></table></div>`);
+}
+
+/* ---------- 식당: 노션 원문 + 메뉴 메모 칸 ---------- */
+{
+  const s = card('food', '식당', srcTag, '노션 「식당」 페이지의 식당 이름, 날짜, 링크, 메모를 그대로 옮겼어요. 노션의 에피타이저 · 메인 요리 · 주문서 토글은 닫혀 있어서 내용을 받지 못했어요. 각 칸에 직접 적을 수 있게 비워 뒀어요.', 'toc-info');
+  s.insertAdjacentHTML('beforeend', '<p class="callout">💡 환율 1,750원 기준/로마 식당들은 2~3유로 자릿세가 있음</p>');
+  const R = [
+    {id: 'r1', c: 'p', n: 'Le Petit Châtelet (1/13 점심)', u: 'https://restaurantlepetitchatelet.com/'},
+    {id: 'r2', c: 'p', n: 'Chez Gabrielle (1/14 저녁)', u: 'https://www.chezgabrielle.fr/menus-carte/#menu-447266'},
+    {id: 'r3', c: 'p', n: 'Un Zèbre à Montmartre (1/15 점심)', u: 'https://zebreamontmartre.fr/fr/services'},
+    {id: 'r4', c: 'p', n: 'Bouillon Chartier Grands Boulevards (1/15 저녁)', u: 'https://www.bouillon-chartier.com/chartier_medias/2025/10/Anglais.pdf', t: '가격 정확하지 않을 수 있음(공식 사이트와 구글 리뷰 메뉴판 가격이 틀림) 가격은 구글 리뷰 기준'},
+    {id: 'r5', c: 'r', n: 'LUCIANO Cucina Italiana (1/20 점심)', t: '1인 1메뉴 필수, 자릿세 있음'},
+    {id: 'r6', c: 'r', n: 'Roscioli Salumeria con Cucina (1/20 저녁)', u: 'https://cdn.shopify.com/s/files/1/0857/4648/3537/files/Roscioli_Menu_Dicembre_25_EN_1.pdf?v=1766048557'},
+    {id: 'r7', c: 'r', n: 'Ristorante Pizza Forum (1/21 점심)', u: 'https://www.pizzaforumroma.it/menu/', parts: ['샐러드 및 사이드', '에피타이저', '메인 요리', '주문서']},
+  ];
+  if (!S.rest) S.rest = {};
+  for (const r of R) {
+    const box = h('article', {class: 'rest'});
+    box.innerHTML = `<h4>${esc(r.n)}<span class="city ${r.c}">${r.c === 'p' ? '파리' : '로마'}</span></h4>` +
+      (r.u ? `<p><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.u)}</a></p>` : '') + (r.t ? `<p>${esc(r.t)}</p>` : '');
+    for (const part of (r.parts || ['에피타이저', '메인 요리', '주문서'])) {
+      const k = `${r.id}:${part}`;
+      const d = h('details'); if (S.rest[k]) d.open = true;
+      d.append(h('summary', {}, esc(part)));
+      const t = h('textarea', {placeholder: part === '주문서' ? '누가 무엇을 시킬지 적어 두세요' : `${part} 메뉴와 가격`, 'aria-label': `${r.n} ${part}`});
+      t.value = S.rest[k] || '';
+      t.addEventListener('input', () => { S.rest[k] = t.value; save(); });
+      d.append(t); box.append(d);
+    }
+    s.append(box);
+  }
+  const more = h('div', {class: 'rest'});
+  more.innerHTML = '<h4>더 추가할 식당</h4><p class="sub">스크린샷에 보이지 않은 식당이 있다면 여기에 적어 두세요.</p>';
+  more.append(memo('rest-more', '식당 이름 (날짜) · 링크 · 메모'));
+  s.append(more);
+}
+
+if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) requestAnimationFrame(() => t.scrollIntoView()); }
+/* ---------- 목차 하이라이트 ---------- */
+const links = [...document.querySelectorAll('.toc a')];
+const io = new IntersectionObserver((es) => {
+  for (const e of es) if (e.isIntersecting) { links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); const on = links.find((a) => a.classList.contains('on')); if (on && matchMedia('(max-width: 860px)').matches) { const ol = on.closest('ol'); ol.scrollTo({left: on.offsetLeft - ol.offsetLeft - (ol.clientWidth - on.offsetWidth) / 2}); } }
+}, {rootMargin: '-40% 0px -55% 0px'});
+document.querySelectorAll('section.card').forEach((s) => io.observe(s));
+
+/* ---------- 백업 ---------- */
+document.getElementById('exp').addEventListener('click', () => {
+  const b = new Blob([JSON.stringify(S, null, 2)], {type: 'application/json'});
+  const a = h('a', {href: URL.createObjectURL(b), download: `여행준비노트-${new Date().toISOString().slice(0, 10)}.json`});
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+const impf = document.getElementById('impf');
+document.getElementById('imp').addEventListener('click', () => impf.click());
+impf.addEventListener('change', async () => {
+  const f = impf.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!d || typeof d !== 'object') throw 0; if (!confirm('지금 적힌 내용을 백업 파일 내용으로 바꿀까요?')) return; S = d; if (store) store.setItem(KEY, JSON.stringify(S)); location.reload(); }
+  catch { savedEl.textContent = '백업 파일을 읽지 못했어요.'; }
+  impf.value = '';
+});
+})();
+</script>
+</body>
+</html>

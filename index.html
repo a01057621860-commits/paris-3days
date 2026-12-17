@@ -243,6 +243,7 @@ html.js body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   transition: background-color 0.15s var(--ease);
 }
 .hb-label { padding: 0 14px 0 11px; }
+a.hb { text-decoration: none; }
 .hb:hover { background: #fff; }
 .hb:active { transform: translateY(1px); }
 .hb svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -1043,6 +1044,7 @@ html.js body { height: 100%; overflow: hidden; overscroll-behavior: none; }
       </div>
     </div>
     <nav class="hud-tools" aria-label="지도 도구">
+      <a class="hb hb-label" id="btn-notes" href="notes/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span>준비 노트</span></a>
       <button class="hb hb-label" type="button" id="btn-plan" aria-haspopup="dialog" aria-controls="drawer">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>일정표</span>
       </button>
