@@ -334,7 +334,7 @@ function card(id, title, tag, sub, toc) {
 
 /* ---------- 5. 가계부 ---------- */
 {
-  const s = card('money', '가계부', ['', '직접 작성'], '처음 가진 돈(기본 1,500유로)에서 쓴 돈을 적을 때마다 빼서 남은 돈을 보여 줘요. 날짜를 적으면 하루 예산(기본 210유로) 중 남은 돈도 날짜별로 나와요. 원화나 프랑으로 쓴 돈은 환율로 유로로 바꿔서 빼요.', 'toc-plan');
+  const s = card('money', '가계부', ['', '직접 작성'], '처음 가진 돈(기본 1,500유로)에서 쓴 돈을 적을 때마다 빼서 남은 돈을 보여 줘요. 날짜를 적으면 하루 예산(기본 250유로) 중 남은 돈도 날짜별로 나와요. 원화나 프랑으로 쓴 돈은 환율로 유로로 바꿔서 빼요.', 'toc-plan');
   const t = edTable('spend', [
     {k: 'date', l: '날짜', type: 'date', w: '140px'}, {k: 'what', l: '내용'},
     {k: 'cat', l: '분류', type: 'sel', opts: ['식비', '교통', '숙소', '입장료', '쇼핑', '기타'], w: '96px'},
@@ -365,7 +365,8 @@ function card(id, title, tag, sub, toc) {
   bi.addEventListener('input', () => { S.budget = Number(bi.value) || 0; save(); calc(); });
   bl.append(bi);
   // 하루 예산(유로): 날짜별로 그날 쓴 돈을 빼서 보여 줘요
-  if (typeof S.daily !== 'number') S.daily = 210;
+  if (typeof S.daily !== 'number' || (S.daily === 210 && !S.d250)) S.daily = 250;
+  S.d250 = true;
   const dl = h('label', {}, '하루 예산 €');
   const di = h('input', {type: 'number', inputmode: 'decimal', 'aria-label': '하루 예산(유로)'});
   di.value = S.daily;
