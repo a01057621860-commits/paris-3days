@@ -86,6 +86,10 @@ button { font: inherit; cursor: pointer; }
 .bud-bar { flex-basis: 100%; height: 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 12%, transparent); overflow: hidden; }
 .bud-bar i { display: block; height: 100%; width: 0; background: var(--acc, #b8862b); border-radius: 3px; }
 td.out { vertical-align: middle; }
+.bud-days { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.bud-day { padding: 4px 10px; border-radius: 999px; background: var(--surface, #fff); border: 1px solid color-mix(in srgb, currentColor 14%, transparent); font-size: 13px; font-variant-numeric: tabular-nums; }
+.bud-day b { font-size: 13px; margin-right: 4px; }
+.bud-day.over { color: #b3261e; border-color: color-mix(in srgb, #b3261e 40%, transparent); }
 td.out output { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sum label { display: inline-flex; align-items: center; gap: 6px; }
 .sum input { width: 90px; padding: 4px 6px; }
@@ -330,7 +334,7 @@ function card(id, title, tag, sub, toc) {
 
 /* ---------- 5. 가계부 ---------- */
 {
-  const s = card('money', '가계부', ['', '직접 작성'], '처음 가진 돈(기본 1,500유로)에서 쓴 돈을 적을 때마다 빼서 남은 돈을 보여 줘요. 원화나 프랑으로 쓴 돈은 환율로 유로로 바꿔서 빼요.', 'toc-plan');
+  const s = card('money', '가계부', ['', '직접 작성'], '처음 가진 돈(기본 1,500유로)에서 쓴 돈을 적을 때마다 빼서 남은 돈을 보여 줘요. 날짜를 적으면 하루 예산(기본 210유로) 중 남은 돈도 날짜별로 나와요. 원화나 프랑으로 쓴 돈은 환율로 유로로 바꿔서 빼요.', 'toc-plan');
   const t = edTable('spend', [
     {k: 'date', l: '날짜', type: 'date', w: '140px'}, {k: 'what', l: '내용'},
     {k: 'cat', l: '분류', type: 'sel', opts: ['식비', '교통', '숙소', '입장료', '쇼핑', '기타'], w: '96px'},
@@ -360,9 +364,17 @@ function card(id, title, tag, sub, toc) {
   bi.value = S.budget;
   bi.addEventListener('input', () => { S.budget = Number(bi.value) || 0; save(); calc(); });
   bl.append(bi);
+  // 하루 예산(유로): 날짜별로 그날 쓴 돈을 빼서 보여 줘요
+  if (typeof S.daily !== 'number') S.daily = 210;
+  const dl = h('label', {}, '하루 예산 €');
+  const di = h('input', {type: 'number', inputmode: 'decimal', 'aria-label': '하루 예산(유로)'});
+  di.value = S.daily;
+  di.addEventListener('input', () => { S.daily = Number(di.value) || 0; save(); calc(); });
+  dl.append(di);
+  const days = h('div', {class: 'bud-days'});
   const left = h('span', {role: 'status', 'aria-live': 'polite'});
   const bar = h('span', {class: 'bud-bar', 'aria-hidden': 'true'}, '<i></i>');
-  bud.append(bl, left, bar);
+  bud.append(bl, dl, left, bar, days);
   const toEur = (a, c) => c === 'EUR' ? a : c === 'KRW' ? (S.rate.EUR ? a / S.rate.EUR : 0) : (S.rate.EUR ? a * (S.rate[c] || 0) / S.rate.EUR : 0);
   function calc() {
     let run = S.budget;
@@ -370,6 +382,10 @@ function card(id, title, tag, sub, toc) {
     t.rows().forEach((r, i) => { run -= toEur(Number(r.amt) || 0, r.cur || 'EUR'); if (outs[i]) { outs[i].textContent = `€${fmt(run, 2)}`; outs[i].classList.toggle('neg', run < 0); } });
     const used = S.budget - run;
     left.innerHTML = `쓴 돈 <b>€${fmt(used, 2)}</b> · 남은 돈 <b class="${run < 0 ? 'neg' : ''}">€${fmt(run, 2)}</b>${S.rate.EUR ? ` <small>(약 ${fmt(Math.round(run * S.rate.EUR))}원)</small>` : ''}`;
+    const per = new Map();
+    for (const r of t.rows()) { const a = toEur(Number(r.amt) || 0, r.cur || 'EUR'); if (!a) continue; const k = r.date || ''; per.set(k, (per.get(k) || 0) + a); }
+    const keys = [...per.keys()].sort((a, b) => (a || '~').localeCompare(b || '~'));
+    days.innerHTML = keys.length ? keys.map((k) => { const u = per.get(k), r = S.daily - u; const lab = k ? `${+k.slice(5, 7)}/${+k.slice(8, 10)}` : '날짜 없음'; return `<span class="bud-day${k && r < 0 ? ' over' : ''}"><b>${lab}</b> 쓴 돈 €${fmt(u, 2)}${k ? ` · ${r < 0 ? `€${fmt(-r, 2)} 초과` : `€${fmt(r, 2)} 남음`}` : ''}</span>`; }).join('') : `<span class="bud-day">날짜를 적으면 하루 €${fmt(S.daily, 2)} 중 남은 돈이 날짜별로 나와요</span>`;
     bar.firstChild.style.width = `${S.budget > 0 ? Math.min(100, Math.max(0, used / S.budget * 100)) : 0}%`;
     const tot = {EUR: 0, CHF: 0, KRW: 0}; const cats = {};
     for (const r of t.rows()) { const a = Number(r.amt) || 0; const c = r.cur || 'EUR'; tot[c] += a; const w = a * (c === 'KRW' ? 1 : (S.rate[c] || 0)); cats[r.cat || '식비'] = (cats[r.cat || '식비'] || 0) + w; }
