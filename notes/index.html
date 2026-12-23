@@ -81,6 +81,12 @@ button { font: inherit; cursor: pointer; }
 .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
 .sum { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 12px 0 4px; padding: 12px 14px; border-radius: 10px; background: #f3f4f4; font-size: 14px; }
 .sum b { font-size: 16px; }
+.budget { align-items: center; }
+.budget b.neg, td.out output.neg { color: #b3261e; }
+.bud-bar { flex-basis: 100%; height: 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 12%, transparent); overflow: hidden; }
+.bud-bar i { display: block; height: 100%; width: 0; background: var(--acc, #b8862b); border-radius: 3px; }
+td.out { vertical-align: middle; }
+td.out output { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sum label { display: inline-flex; align-items: center; gap: 6px; }
 .sum input { width: 90px; padding: 4px 6px; }
 .saved { font-size: 12px; color: var(--ink-3); min-height: 18px; }
@@ -209,6 +215,7 @@ function edTable(id, cols, seed) {
       for (const c of cols) {
         const td = h('td', {'data-l': c.l});
         let el;
+        if (c.type === 'out') { td.className = 'out'; td.append(h('output', {'aria-label': c.l})); tr.append(td); continue; }
         if (c.type === 'chk') { td.className = 'chk'; el = h('input', {type: 'checkbox', 'aria-label': c.l}); el.checked = !!row[c.k]; }
         else if (c.type === 'area') { el = h('textarea', {rows: '2', 'aria-label': c.l}); el.value = row[c.k] || ''; }
         else if (c.type === 'url') {
@@ -323,11 +330,12 @@ function card(id, title, tag, sub, toc) {
 
 /* ---------- 5. 가계부 ---------- */
 {
-  const s = card('money', '가계부', ['', '직접 작성'], '쓴 돈을 적으면 통화별 합계와 원화 환산이 바로 나와요. 환율은 직접 고칠 수 있어요.', 'toc-plan');
+  const s = card('money', '가계부', ['', '직접 작성'], '처음 가진 돈(기본 1,500유로)에서 쓴 돈을 적을 때마다 빼서 남은 돈을 보여 줘요. 원화나 프랑으로 쓴 돈은 환율로 유로로 바꿔서 빼요.', 'toc-plan');
   const t = edTable('spend', [
     {k: 'date', l: '날짜', type: 'date', w: '140px'}, {k: 'what', l: '내용'},
     {k: 'cat', l: '분류', type: 'sel', opts: ['식비', '교통', '숙소', '입장료', '쇼핑', '기타'], w: '96px'},
     {k: 'amt', l: '금액', type: 'num', w: '110px'}, {k: 'cur', l: '통화', type: 'sel', opts: ['EUR', 'CHF', 'KRW'], w: '84px'}, {k: 'who', l: '결제한 사람', w: '110px'},
+    {k: 'left', l: '남은 돈', type: 'out', w: '110px'},
   ], []);
   s.append(t.wrap, t.actions);
   // 기본 환율: 2026년 12월 17일 매매기준율 근처 값. 예전 기본값(1,750원)을 그대로 쓰던 경우만 새 값으로 바꿔요
@@ -344,15 +352,36 @@ function card(id, title, tag, sub, toc) {
     rates.append(lab);
   }
   const fmt = (n, d = 0) => n.toLocaleString('ko-KR', {maximumFractionDigits: d});
+  // 총 금액(유로): 여기서 쓴 돈을 차례로 빼요
+  if (typeof S.budget !== 'number') S.budget = 1500;
+  const bud = h('div', {class: 'sum budget'});
+  const bl = h('label', {}, '총 금액 €');
+  const bi = h('input', {type: 'number', inputmode: 'decimal', 'aria-label': '총 금액(유로)'});
+  bi.value = S.budget;
+  bi.addEventListener('input', () => { S.budget = Number(bi.value) || 0; save(); calc(); });
+  bl.append(bi);
+  const left = h('span', {role: 'status', 'aria-live': 'polite'});
+  const bar = h('span', {class: 'bud-bar', 'aria-hidden': 'true'}, '<i></i>');
+  bud.append(bl, left, bar);
+  const toEur = (a, c) => c === 'EUR' ? a : c === 'KRW' ? (S.rate.EUR ? a / S.rate.EUR : 0) : (S.rate.EUR ? a * (S.rate[c] || 0) / S.rate.EUR : 0);
   function calc() {
+    let run = S.budget;
+    const outs = t.wrap.querySelectorAll('td.out output');
+    t.rows().forEach((r, i) => { run -= toEur(Number(r.amt) || 0, r.cur || 'EUR'); if (outs[i]) { outs[i].textContent = `€${fmt(run, 2)}`; outs[i].classList.toggle('neg', run < 0); } });
+    const used = S.budget - run;
+    left.innerHTML = `쓴 돈 <b>€${fmt(used, 2)}</b> · 남은 돈 <b class="${run < 0 ? 'neg' : ''}">€${fmt(run, 2)}</b>${S.rate.EUR ? ` <small>(약 ${fmt(Math.round(run * S.rate.EUR))}원)</small>` : ''}`;
+    bar.firstChild.style.width = `${S.budget > 0 ? Math.min(100, Math.max(0, used / S.budget * 100)) : 0}%`;
     const tot = {EUR: 0, CHF: 0, KRW: 0}; const cats = {};
     for (const r of t.rows()) { const a = Number(r.amt) || 0; const c = r.cur || 'EUR'; tot[c] += a; const w = a * (c === 'KRW' ? 1 : (S.rate[c] || 0)); cats[r.cat || '식비'] = (cats[r.cat || '식비'] || 0) + w; }
     const krw = tot.KRW + tot.EUR * (S.rate.EUR || 0) + tot.CHF * (S.rate.CHF || 0);
     sum.innerHTML = `<span>유로 <b>€${fmt(tot.EUR, 2)}</b></span>${tot.CHF ? `<span>스위스 프랑 <b>CHF ${fmt(tot.CHF, 2)}</b></span>` : ''}<span>원화 <b>${fmt(tot.KRW)}원</b></span><span>모두 원화로 <b>약 ${fmt(Math.round(krw))}원</b></span>` +
       (Object.keys(cats).length ? `<span style="flex-basis:100%;color:var(--ink-3);font-size:13px">${Object.entries(cats).map(([k, v]) => `${esc(k)} ${fmt(Math.round(v))}원`).join(' · ')}</span>` : '');
   }
-  t.onChange.add(calc); calc();
+  t.onChange.add(calc);
+  t.actions.firstChild.addEventListener('click', calc);
+  s.insertBefore(bud, t.wrap);
   s.append(sum, rates);
+  calc();
   s.append(h('p', {class: 'sub', style: 'margin-top:8px'}, '기본 환율 1유로 1,440원은 2026년 12월 17일 매매기준율(약 1,436~1,441원)을 반올림한 값이에요. 환전할 때 은행 고시 환율로 고쳐 주세요. 스위스 프랑 환율은 임시값이에요.'));
 }
 
